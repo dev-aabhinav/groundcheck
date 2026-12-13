@@ -8,9 +8,11 @@ Rankers (all free and local):
     dense-minilm         all-MiniLM-L6-v2 embeddings
     dense-bge            bge-small-en-v1.5 embeddings
     dense-bge-instruct   bge-small-en-v1.5 with its query instruction
-    hybrid               bm25 + the chosen embedding model, fused with RRF
+    hybrid               bm25 + bge-small embeddings, fused with RRF
     hybrid-rerank        hybrid top 20, re-ranked by ms-marco-MiniLM-L6-v2
-    bm25-rerank          bm25 top 20, re-ranked by the same cross-encoder
+    bm25-rerank          bm25 top 20, re-ranked by the same cross-encoder (the default)
+
+Rankers are built by groundcheck.retrieval.factory, the same code the API uses.
 """
 
 import argparse
@@ -29,50 +31,8 @@ from groundcheck.evaluation.retrieval import run_ranker, summarise
 from groundcheck.evaluation.runner import git_state, hardware
 from groundcheck.evaluation.sources import sha256_of
 from groundcheck.evaluation.splits import write_json, write_jsonl
-from groundcheck.retrieval.base import Ranker
-from groundcheck.retrieval.bm25 import BM25Ranker
 from groundcheck.retrieval.chunking import DEFAULT_WINDOW
-from groundcheck.retrieval.dense import DenseRanker
-from groundcheck.retrieval.hybrid import HybridRanker
-from groundcheck.retrieval.models import CrossEncoder, Encoder
-from groundcheck.retrieval.rerank import RerankRanker
-
-RANKERS = (
-    "bm25",
-    "dense-minilm",
-    "dense-bge",
-    "dense-bge-instruct",
-    "hybrid",
-    "hybrid-rerank",
-    "bm25-rerank",
-)
-# The embedding model used inside hybrid, chosen on dev (ADR 0025).
-HYBRID_ENCODER = "bge-small-en-v1.5"
-CROSS_ENCODER = "ms-marco-MiniLM-L6-v2"
-RERANK_DEPTH = 20
-
-
-def make_ranker(name: str, model_dir: Path) -> Ranker:
-    def dense(model: str) -> DenseRanker:
-        return DenseRanker(Encoder(model, model_dir))
-
-    if name == "bm25":
-        return BM25Ranker()
-    if name == "dense-minilm":
-        return dense("all-MiniLM-L6-v2")
-    if name == "dense-bge":
-        return dense("bge-small-en-v1.5")
-    if name == "dense-bge-instruct":
-        return dense("bge-small-en-v1.5+instruction")
-    hybrid = HybridRanker([BM25Ranker(), dense(HYBRID_ENCODER)])
-    if name == "hybrid":
-        return hybrid
-    cross = CrossEncoder(CROSS_ENCODER, model_dir)
-    if name == "hybrid-rerank":
-        return RerankRanker(hybrid, cross, depth=RERANK_DEPTH)
-    if name == "bm25-rerank":
-        return RerankRanker(BM25Ranker(), cross, depth=RERANK_DEPTH)
-    raise ValueError(f"unknown ranker {name!r}")
+from groundcheck.retrieval.factory import RANKERS, make_ranker
 
 
 def _summary(run: dict[str, Any]) -> str:

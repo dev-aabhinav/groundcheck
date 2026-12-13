@@ -223,3 +223,16 @@ def test_real_models_rank_the_obvious_passage_first() -> None:
     scorer = CrossEncoder("ms-marco-MiniLM-L6-v2", REPO / "models")
     scores = scorer.score([(query[0], docs[0]), (query[0], docs[1])])
     assert scores[0] > scores[1]
+
+
+# ---------- factory ----------
+
+
+def test_factory_builds_bm25_without_models_and_rejects_unknown_names(tmp_path: Path) -> None:
+    from groundcheck.retrieval.factory import DEFAULT_RANKER, RANKERS, make_ranker
+
+    assert DEFAULT_RANKER in RANKERS
+    assert make_ranker("bm25", tmp_path).name == "bm25"
+    assert not any(tmp_path.iterdir())  # nothing was downloaded
+    with pytest.raises(ValueError, match="unknown ranker"):
+        make_ranker("magic", tmp_path)
