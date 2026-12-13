@@ -1,0 +1,151 @@
+# GroundCheck architecture
+
+Version 1 (M0). Parts marked *(planned, Mx)* are designed but not built yet; this document is updated at each milestone.
+
+## The idea in one picture
+
+GroundCheck works like a newspaper fact-checking desk:
+
+| Desk | GroundCheck |
+|---|---|
+| A reporter's draft | The AI-generated answer |
+| Statements underlined in red pen | Claims (atomic facts) |
+| The researcher pulling pages from the archive | Evidence retrieval |
+| The fact-checker: "backs it up / says the opposite / doesn't mention it" | NLI verifier |
+| The senior editor called in for hard cases | LLM judge (cascade) |
+| The desk's notes on which archives are reliable or satire | Source credibility |
+| The editor-in-chief testing fact-checkers on old drafts with known answers | Evaluation harness |
+
+GroundCheck checks whether claims are **supported by the given sources**. It does not decide what is true.
+
+## Components
+
+```mermaid
+flowchart LR
+    subgraph Client
+        WEB["web/ (Next.js) *planned M7*"]
+        EXT["Browser extension *optional M10*"]
+        TOOLS["Other tools"]
+    end
+    subgraph Server
+        API["api/ (FastAPI)"]
+        LIB["groundcheck/ core library"]
+    end
+    subgraph Storage
+        REDIS[("Redis: verdict cache, rate limits *M6*")]
+        PG[("PostgreSQL: saved checks, eval runs *M6*")]
+    end
+    LLM["Hosted LLM API *M2/M4, paid, capped*"]
+    EVAL["eval/ harness *M1*"] --> LIB
+    WEB --> API
+    EXT --> API
+    TOOLS --> API
+    API --> LIB
+    API --> REDIS
+    API --> PG
+    LIB --> LLM
+```
+
+Rules:
+- `groundcheck/` (library) never imports from `api/`. The API and the evaluation harness both call the same library code, so what is evaluated is what is served.
+- Only the library talks to the LLM, always through one client interface that enforces the budget and can be replaced by a fake in tests.
+
+## Pipeline stages
+
+```mermaid
+flowchart TD
+    A["Answer text + sources (URLs or text)"] --> B["1. Claim extraction *M2*<br/>answer → atomic claims with spans"]
+    A --> C["2. Source loading and chunking *M3*<br/>sources → passages"]
+    B --> D["3. Retrieval *M3*<br/>BM25 + embeddings → fuse → cross-encoder re-rank"]
+    C --> D
+    D --> E["4. Verification *M4*<br/>NLI → (if unsure) LLM judge"]
+    E --> F["5. Citation check *M5*<br/>does the *cited* source support the claim?"]
+    C --> G["6. Source credibility *M5*<br/>explainable signals per source"]
+    F --> H["7. Answer report *M5/M6*<br/>groundedness, flagged claims, weakest sources, fixes"]
+    G --> H
+```
+
+| Stage | Input | Output | Default method (ADR) |
+|---|---|---|---|
+| Claim extraction | answer text | `Claim` list with `source_span` | LLM, rule-based fallback ([0008](adr/0008-claim-extraction.md)) |
+| Chunking | `Source` | `Passage` list with spans | fixed-size sentence windows (M3) |
+| Retrieval | claim, passages | top-k passages | BM25 + embeddings + re-rank ([0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
+| Verification | claim, top-k passages | `Verdict` | NLI → LLM cascade ([0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
+| Citation check | claims, verdicts, citations | citation precision/recall | M5 |
+| Credibility | source | score + reasons | M5 |
+
+## Data models
+
+Defined in `groundcheck/schemas.py` (Pydantic, immutable):
+
+```mermaid
+classDiagram
+    class Span { start: int; end: int; slice(text) }
+    class Claim { id; text; source_span: Span; cited_source_ids }
+    class Source { id; text; url?; title? }
+    class Passage { id; source_id; text; span: Span }
+    class Verdict { claim_id; label: Label; confidence; evidence_passage_id?; evidence_quote?; verifier }
+    class Label { <<enum>> supported; contradicted; not_enough_info }
+    Claim --> Span
+    Passage --> Span
+    Passage --> Source : source_id
+    Verdict --> Claim : claim_id
+    Verdict --> Passage : evidence_passage_id
+    Verdict --> Label
+```
+
+Spans are half-open `[start, end)` character offsets, like Python slices. Every claim keeps a span into the original answer so the UI can highlight the exact sentence even when the claim text was rewritten.
+
+## Life of a check request *(planned, M6)*
+
+```mermaid
+sequenceDiagram
+    participant U as User / web app
+    participant A as API
+    participant R as Redis
+    participant L as Library
+    participant M as LLM API
+    participant P as Postgres
+    U->>A: POST /check {answer, sources}
+    A->>R: rate limit + budget check
+    A->>L: extract claims, chunk sources
+    L->>L: retrieve evidence per claim
+    loop each claim–passage pair
+        L->>R: cached verdict?
+        alt cache miss
+            L->>L: NLI model
+            opt NLI unsure and budget left
+                L->>M: LLM judge (structured JSON)
+            end
+            L->>R: store verdict
+        end
+    end
+    L->>L: citation check + credibility + report
+    A->>P: save check
+    A-->>U: report JSON
+```
+
+## Configuration
+
+All runtime configuration comes from environment variables with the prefix `GROUNDCHECK_` (`groundcheck/config.py`, template in `.env.example`). Secrets are never committed. Safe defaults: **demo mode on** and no LLM key, so a fresh clone never spends money.
+
+## Caching *(planned, M6)*
+
+Cache key = hash(verifier name + version, normalised claim, passage text). Including the version means a model upgrade never serves stale verdicts. See [ADR 0015](adr/0015-redis-for-caching.md).
+
+## Cost controls *(planned, M6)*
+
+1. Demo mode (prepared examples, no paid calls) is the default.
+2. Cascade: the LLM judge only sees claims the NLI model is unsure about.
+3. Per-user rate limit and a global daily budget cap in USD, both enforced before any paid call.
+4. Cache on claim–passage pairs.
+
+## Deployment (M0 state)
+
+```mermaid
+flowchart LR
+    DEV["Developer laptop"] -->|docker compose up| STACK["api + postgres + redis"]
+    GH["GitHub push"] --> CI["GitHub Actions: ruff, mypy, pytest, docker build"]
+```
+
+Production hosting is decided in M9 ([ADR 0019](adr/0019-hosting.md)).
