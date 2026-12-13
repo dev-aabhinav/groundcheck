@@ -140,6 +140,11 @@ def _is_dirty() -> bool:
     return bool(_git("status", "--porcelain", "--untracked-files=no"))
 
 
+def git_state() -> dict[str, Any]:
+    """Which code produced a run: commit hash and whether it had local edits."""
+    return {"commit": _git("rev-parse", "HEAD"), "dirty": _is_dirty()}
+
+
 def hardware() -> dict[str, Any]:
     cpu = platform.processor() or "unknown"
     cpuinfo = Path("/proc/cpuinfo")
@@ -223,7 +228,7 @@ def record_run(
             "params": verifier.params(),
         },
         "groundcheck_version": __version__,
-        "git": {"commit": _git("rev-parse", "HEAD"), "dirty": _is_dirty()},
+        "git": git_state(),
         "command": command,
         "hardware": hardware(),
         "wall_seconds": wall_seconds,
