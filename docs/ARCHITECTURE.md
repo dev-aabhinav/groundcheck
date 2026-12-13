@@ -173,6 +173,36 @@ flowchart TD
 
 The model never gives character offsets: it names a sentence number and the span comes from our own splitter, so highlights can never point at text that is not in the answer.
 
+## Retrieval (M3)
+
+```mermaid
+flowchart LR
+    S[sources] --> C["chunk_sources<br/>one sentence per passage, exact spans"]
+    C --> T["index_text<br/>title + passage"]
+    Q[claims of one answer] --> R{Ranker}
+    T --> R
+    R --> B["BM25<br/>(bm25s, per-request index)"]
+    R --> D["dense<br/>(ONNX bi-encoder + NumPy)"]
+    B --> H["hybrid<br/>RRF, k = 60"]
+    D --> H
+    H --> X["cross-encoder<br/>re-ranks top 20"]
+    X --> K[top-k passages per claim]
+```
+
+| Module | Role |
+|---|---|
+| `groundcheck/retrieval/chunking.py` | Sources → sentence passages with exact spans; title added for searching only |
+| `groundcheck/retrieval/base.py` | `Ranker` protocol (ranks plain strings), `retrieve()` maps hits back to passages |
+| `groundcheck/retrieval/bm25.py` | Keyword ranking with `bm25s`, using the shared tokenizer and stopwords |
+| `groundcheck/retrieval/models.py` | Pinned ONNX models run with ONNX Runtime on CPU (ADR 0025) |
+| `groundcheck/retrieval/dense.py` | Embedding ranking: one matrix product, exact (ADR 0014) |
+| `groundcheck/retrieval/hybrid.py` | Reciprocal Rank Fusion of several rankers |
+| `groundcheck/retrieval/rerank.py` | Two-stage: first-stage candidates re-scored by a cross-encoder |
+| `groundcheck/evaluation/datasets/fever_retrieval.py` | Benchmark: FEVER claims vs gold pages + 4 distractor pages (ADR 0024) |
+| `groundcheck/evaluation/retrieval.py` | hit@k, evidence recall@k, MRR@10, latency per request |
+
+All claims of one answer are ranked in one call, so the BM25 index and passage embeddings are built once per request. The default configuration is chosen in ADR 0026.
+
 ## Life of a check request *(planned, M6)*
 
 ```mermaid
