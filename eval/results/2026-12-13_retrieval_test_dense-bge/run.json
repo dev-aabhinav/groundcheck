@@ -1,0 +1,87 @@
+{
+  "chunk_window": 1,
+  "command": "uv run python eval/run_retrieval_eval.py --ranker dense-bge --split test --confirm-test",
+  "dataset": "fever_retrieval",
+  "date": "2026-12-13T12:15:57Z",
+  "git": {
+    "commit": "f3af9b84faedf35fa99d1c6abdf634badfc6e231",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/fever_retrieval_test.jsonl",
+    "sha256": "a7cacf21fa72c51a12f6876f488eca9346bb353014f6b05acfd7aaa7ae11d4a8"
+  },
+  "metrics": {
+    "evidence_recall@1": {
+      "ci_high": 0.657098973973974,
+      "ci_low": 0.605005005005005,
+      "value": 0.6297172172172172
+    },
+    "evidence_recall@10": {
+      "ci_high": 0.9746877234377234,
+      "ci_low": 0.9579650185900185,
+      "value": 0.9666255541255542
+    },
+    "evidence_recall@3": {
+      "ci_high": 0.869126716001716,
+      "ci_low": 0.834747828185328,
+      "value": 0.8520717145717145
+    },
+    "evidence_recall@5": {
+      "ci_high": 0.9221617152867152,
+      "ci_low": 0.8947364775489776,
+      "value": 0.9086729586729587
+    },
+    "hit@1": {
+      "ci_high": 0.6914414414414415,
+      "ci_low": 0.6396396396396397,
+      "value": 0.6651651651651652
+    },
+    "hit@10": {
+      "ci_high": 0.9932432432432432,
+      "ci_low": 0.9804804804804805,
+      "value": 0.9872372372372372
+    },
+    "hit@3": {
+      "ci_high": 0.9121621621621622,
+      "ci_low": 0.8798798798798799,
+      "value": 0.8956456456456456
+    },
+    "hit@5": {
+      "ci_high": 0.9587087087087087,
+      "ci_low": 0.933933933933934,
+      "value": 0.9466966966966966
+    },
+    "latency_ms_per_request": {
+      "mean": 407.9370784354258,
+      "p50": 380.777654999747,
+      "p95": 657.9705458499578
+    },
+    "mean_passages_per_request": 52.587087087087085,
+    "mrr@10": {
+      "ci_high": 0.8020291571333239,
+      "ci_low": 0.7673302841532009,
+      "value": 0.7849882620715954
+    },
+    "n_groups": 1332,
+    "n_queries": 1332
+  },
+  "ranker": {
+    "class": "dense:bge-small-en-v1.5",
+    "name": "dense-bge",
+    "params": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "query_prefix": "",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    }
+  },
+  "split": "test",
+  "wall_seconds": 543.452226
+}
