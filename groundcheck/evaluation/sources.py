@@ -13,9 +13,14 @@ from pathlib import Path
 
 FEVER_REVISION = "a6b8d891d393e97a4efac791afffb2d7de5e57c6"  # copenlu/fever_gold_evidence
 RAGTRUTH_REVISION = "c103204b9ce28d6bbad859304bf30de72b8ed8fe"  # ParticleMedia/RAGTruth
+# BeIR/fever: the full FEVER 2017 Wikipedia dump (5.4M page intros) as one parquet
+# file. (The fever/fever parquet conversion on the Hub is truncated at about
+# 3.7M pages, so it is not used.)
+BEIR_FEVER_REVISION = "426aea4d30c65c041f093ae072e25fb5a0e64659"
 
 _FEVER_URL = f"https://huggingface.co/datasets/copenlu/fever_gold_evidence/resolve/{FEVER_REVISION}"
 _RAGTRUTH_URL = f"https://raw.githubusercontent.com/ParticleMedia/RAGTruth/{RAGTRUTH_REVISION}"
+_BEIR_FEVER_URL = f"https://huggingface.co/datasets/BeIR/fever/resolve/{BEIR_FEVER_REVISION}"
 
 
 @dataclass(frozen=True)
@@ -23,6 +28,9 @@ class RawFile:
     url: str
     sha256: str
     licence: str
+    # "core" files are small and always downloaded; "wiki" (1.9 GB) is only
+    # needed to build the retrieval benchmark (eval/prepare_retrieval.py).
+    group: str = "core"
 
 
 RAW_FILES: dict[str, RawFile] = {
@@ -52,6 +60,13 @@ RAW_FILES: dict[str, RawFile] = {
         "MIT",
     ),
 }
+
+RAW_FILES["beir_fever/corpus.parquet"] = RawFile(
+    f"{_BEIR_FEVER_URL}/corpus/corpus-00000-of-00001.parquet",
+    "9a5d5f46d47ab1ae1557a9fce2748d80b1c7ecfb534aae2c4ab04a61552c1e4b",
+    "CC BY-SA 4.0 (BEIR); Wikipedia text CC BY-SA 3.0",
+    group="wiki",
+)
 
 
 def sha256_of(path: Path) -> str:

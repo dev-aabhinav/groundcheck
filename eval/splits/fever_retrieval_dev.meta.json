@@ -1,0 +1,15 @@
+{
+  "distinct_pages": 461,
+  "distractor_pages_per_query": 4,
+  "dropped": {
+    "gold_text_not_in_page": 0,
+    "missing_page": 0
+  },
+  "fever_manifest": "fever_dev.jsonl",
+  "mean_page_chars": 1292.533622559653,
+  "multi_sentence_gold": 82,
+  "pages_file": "data/derived/fever_retrieval_dev_pages.jsonl",
+  "pages_sha256": "4c94ef74f4d7d5843e70a1c46e629dd40876625288e0fae7f5f1d65be91e66d8",
+  "queries": 666,
+  "seed": 13
+}

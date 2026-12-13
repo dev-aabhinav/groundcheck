@@ -29,4 +29,10 @@ def test_every_pinned_file_has_a_full_checksum_and_licence() -> None:
     for spec in sources.RAW_FILES.values():
         assert len(spec.sha256) == 64
         assert spec.licence
-        assert sources.FEVER_REVISION in spec.url or sources.RAGTRUTH_REVISION in spec.url
+        revisions = (
+            sources.FEVER_REVISION,
+            sources.RAGTRUTH_REVISION,
+            sources.BEIR_FEVER_REVISION,
+        )
+        assert any(r in spec.url for r in revisions)
+        assert spec.group in ("core", "wiki")

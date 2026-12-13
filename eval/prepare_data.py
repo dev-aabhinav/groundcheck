@@ -27,7 +27,9 @@ def main() -> None:
     parser.add_argument("--rebuild", action="store_true", help="overwrite existing manifests")
     args = parser.parse_args()
 
-    for key in RAW_FILES:
+    for key, spec in RAW_FILES.items():
+        if spec.group != "core":
+            continue  # large optional files are fetched by the script that needs them
         print(f"download {key} ... ", end="", flush=True)
         download(key, RAW_DIR)
         print("ok (checksum verified)")

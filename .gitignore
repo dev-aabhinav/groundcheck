@@ -37,3 +37,6 @@ web/out/
 
 # Unlabelled sample written by eval/sample_extraction.py
 eval/extraction/candidates.jsonl
+
+# Small files derived from raw data (rebuild with eval/prepare_retrieval.py)
+data/derived/
