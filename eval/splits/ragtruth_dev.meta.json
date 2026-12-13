@@ -1,0 +1,19 @@
+{
+  "dropped_fragments": 98,
+  "eligible_responses": 14942,
+  "hallucination_spans_whose_text_differs_from_offsets": 0,
+  "label_counts": {
+    "contradicted": 58,
+    "not_enough_info": 64,
+    "supported": 869
+  },
+  "responses_per_task": 50,
+  "seed": 13,
+  "sentences": 991,
+  "tasks": [
+    "Data2txt",
+    "QA",
+    "Summary"
+  ],
+  "upstream_split": "train"
+}

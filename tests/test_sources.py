@@ -1,0 +1,32 @@
+import hashlib
+from pathlib import Path
+
+import pytest
+
+from groundcheck.evaluation import sources
+
+
+def test_sha256_of_matches_hashlib(tmp_path: Path) -> None:
+    path = tmp_path / "f.txt"
+    path.write_bytes(b"groundcheck")
+    assert sources.sha256_of(path) == hashlib.sha256(b"groundcheck").hexdigest()
+
+
+def test_raw_path_requires_download(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="prepare_data"):
+        sources.raw_path("fever/valid.jsonl", tmp_path)
+
+
+def test_raw_path_rejects_modified_file(tmp_path: Path) -> None:
+    path = tmp_path / "fever" / "valid.jsonl"
+    path.parent.mkdir()
+    path.write_text("not the real file")
+    with pytest.raises(ValueError, match="checksum"):
+        sources.raw_path("fever/valid.jsonl", tmp_path)
+
+
+def test_every_pinned_file_has_a_full_checksum_and_licence() -> None:
+    for spec in sources.RAW_FILES.values():
+        assert len(spec.sha256) == 64
+        assert spec.licence
+        assert sources.FEVER_REVISION in spec.url or sources.RAGTRUTH_REVISION in spec.url

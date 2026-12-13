@@ -1,0 +1,18 @@
+{
+  "dropped_leaked_claims": 1,
+  "pool_label_counts": {
+    "NOT ENOUGH INFO": 3284,
+    "REFUTES": 3270,
+    "SUPPORTS": 3280
+  },
+  "rows_after_dedup": 9834,
+  "rows_in_source": 15935,
+  "sampled": 1000,
+  "sampled_label_counts": {
+    "contradicted": 332,
+    "not_enough_info": 334,
+    "supported": 334
+  },
+  "seed": 13,
+  "source_file": "fever/valid.jsonl"
+}
