@@ -34,3 +34,6 @@ web/out/
 .vscode/
 .idea/
 .DS_Store
+
+# Unlabelled sample written by eval/sample_extraction.py
+eval/extraction/candidates.jsonl
