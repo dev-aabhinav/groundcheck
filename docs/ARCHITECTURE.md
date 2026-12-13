@@ -80,12 +80,43 @@ Defined in `groundcheck/schemas.py` (Pydantic, immutable):
 
 ```mermaid
 classDiagram
-    class Span { start: int; end: int; slice(text) }
-    class Claim { id; text; source_span: Span; cited_source_ids }
-    class Source { id; text; url?; title? }
-    class Passage { id; source_id; text; span: Span }
-    class Verdict { claim_id; label: Label; confidence; evidence_passage_id?; evidence_quote?; verifier }
-    class Label { <<enum>> supported; contradicted; not_enough_info }
+    class Span {
+        +int start
+        +int end
+        +slice(text) str
+    }
+    class Claim {
+        +str id
+        +str text
+        +Span source_span
+        +tuple cited_source_ids
+    }
+    class Source {
+        +str id
+        +str text
+        +str url
+        +str title
+    }
+    class Passage {
+        +str id
+        +str source_id
+        +str text
+        +Span span
+    }
+    class Verdict {
+        +str claim_id
+        +Label label
+        +float confidence
+        +str evidence_passage_id
+        +str evidence_quote
+        +str verifier
+    }
+    class Label {
+        <<enumeration>>
+        supported
+        contradicted
+        not_enough_info
+    }
     Claim --> Span
     Passage --> Span
     Passage --> Source : source_id
