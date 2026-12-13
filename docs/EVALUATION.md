@@ -147,6 +147,41 @@ Real misclassified dev examples, printed with `uv run python eval/show_errors.py
 | Non-claims labelled supported | RAGTruth QA: "Therefore, I am unable to provide more detailed guidance on this aspect of the question." (supported → not enough info) | Our mapping labels every unflagged sentence `supported`, including meta-statements. Claim extraction (M2) should drop these; this is label noise to keep in mind. |
 | Judgments and opinions | RAGTruth Data2txt: "Overall, Little Dom's Seafood appears to be a decent option…" (contradicted → supported) | Evaluative sentences are hard to verify against any source. |
 
+## Claim extraction (M2)
+
+Claim extraction is scored separately from verification, on a small hand-labelled gold set: 18 RAGTruth answers with atomic gold claims per sentence (`eval/extraction/`, guidelines in `eval/extraction/GUIDELINES.md`). Method and its history: [ADR 0023](adr/0023-claim-extraction-evaluation.md).
+
+```mermaid
+flowchart LR
+    G["gold.jsonl<br/>answers + gold claims per sentence"] --> X["extractor.extract(answer)"]
+    X --> P["predicted claims<br/>(text + sentence span)"]
+    G --> M{"covers?<br/>same sentence<br/>≥75% of gold words<br/>≥50% of distinctive words"}
+    P --> M
+    M --> R["recall · precision · atomicity<br/>check-worthy P/R<br/>bootstrap over answers"]
+```
+
+| Metric | Question it answers |
+|---|---|
+| Claim recall | What share of gold claims does some predicted claim state? |
+| Claim precision | What share of predicted claims state at least one gold claim? |
+| Gold claims per matched prediction | How many facts does a matching prediction bundle? 1 is atomic. |
+| Check-worthy precision / recall | Did the extractor pick the sentences that hold claims? |
+
+Run with `uv run python eval/run_extraction_eval.py --extractor rule_based --split dev` (test needs `--confirm-test`).
+
+| Split | Extractor | Answers | Gold claims | Predicted claims | Claim recall | Claim precision | Gold claims per matched prediction | Check-worthy precision | Check-worthy recall | Cost | Run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev | rule_based | 6 | 103 | 47 | 0.466 [0.312, 0.735] | 0.511 [0.333, 0.784] | 2.000 [1.464, 2.786] | 0.957 [0.920, 1.000] | 1.000 [1.000, 1.000] | $0.0000 | [2026-12-13_extraction_dev_rule_based](../eval/results/2026-12-13_extraction_dev_rule_based/summary.md) |
+| test | rule_based | 12 | 190 | 87 | 0.689 [0.557, 0.796] | 0.667 [0.569, 0.767] | 2.259 [1.965, 2.619] | 0.897 [0.830, 0.961] | 1.000 [1.000, 1.000] | $0.0000 | [2026-12-13_extraction_test_rule_based](../eval/results/2026-12-13_extraction_test_rule_based/summary.md) |
+
+**LLM extractor: not measured yet.** It needs a paid API call, and no API key or spend has been approved (ADR 0013 is still "proposed").
+
+What the rule-based numbers show:
+- **It finds the right sentences.** Check-worthy recall is 1.000 on both splits: every sentence with a gold claim yields a claim. Precision is below 1 because meta sentences longer than four words ("Here is a summary of the article in 200 words or less:" is caught; "Unable to answer based on given passages." is not) are kept.
+- **It does not split facts.** Each matching sentence bundles about two gold claims (2.259 on test), so a verifier sees "Slager has been fired and charged with murder" as one unit.
+- **It cannot resolve pronouns.** On dev, 18 of 21 gold claims of one data-to-text answer are missed because its sentences start with "It" or "The restaurant"; a verifier would have to guess what "It" is.
+- **Dev and test differ a lot** (recall 0.466 vs 0.689): with 6 and 12 answers, one answer full of pronouns moves the score. The intervals overlap and say the same.
+
 ## Known limitations and biases
 
 - **RAGTruth minority classes are small:** 114 contradicted and 143 not-enough-info sentences in test, so their per-label intervals are wide. A larger RAGTruth test set may be built later (it would be a new, documented manifest, not a silent change).
@@ -154,5 +189,6 @@ Real misclassified dev examples, printed with `uv run python eval/show_errors.py
 - **FEVER is cleaner than real AI answers:** short, single-fact claims about Wikipedia, written by crowd workers, often with tell-tale negations. Strong FEVER scores do not imply strong RAGTruth scores.
 - **FEVER NOT ENOUGH INFO evidence** was retrieved by one specific system, so the evidence for those claims has a particular style, which models can learn to recognise.
 - **Possible pre-training exposure:** large models may have seen FEVER or RAGTruth during pre-training; we cannot rule this out and note it with LLM-judge results.
+- **Claim extraction gold set is tiny and single-annotator:** 18 answers, labelled by one person, no agreement figure. Its definition of a claim matches the LLM prompt by design.
 - **English only.**
 - **Latency** is measured on one shared cloud CPU; other hardware will differ.

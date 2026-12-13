@@ -24,5 +24,8 @@ If the LLM is disabled (demo mode, budget cap) or returns invalid output, the pi
 ## Consequences
 Extraction quality is measured on a small hand-labelled set in M2. LLM extraction adds cost and latency per answer (one call per answer, not per claim).
 
+## Update (M2)
+Implemented as `groundcheck/claims/`. Citation markers such as `[1]` are parsed and kept on each claim but removed from the text the LLM sees. The default is the rule-based extractor: the LLM extractor is used only when an API key is set and demo mode is off (`groundcheck/claims/factory.py`). Measured on the gold set (ADR 0023), the rule-based extractor bundles about two gold claims per sentence and misses claims whose subject is a pronoun; LLM extractor scores are not measured yet, because no paid API call has been approved.
+
 ## How I would explain this in an interview
 An LLM is good at turning a compound sentence into separate facts, but I never trust it for offsets, so every claim points back to a real sentence span. A plain splitter is both the free fallback and the baseline the LLM has to beat in evaluation.

@@ -8,9 +8,12 @@ Full methodology and results: [docs/EVALUATION.md](../docs/EVALUATION.md).
 | `run_eval.py` | Evaluate one verifier on one split; writes `results/<date>_<dataset>_<split>_<verifier>/` |
 | `tune_word_overlap.py` | Choose the baseline's threshold on the dev splits only |
 | `show_errors.py` | Print misclassified examples from a (dev) run for error analysis |
-| `results_table.py` | Markdown table of every recorded run |
+| `sample_extraction.py` | Draw the 18 answers for the extraction gold set; `--check` confirms `extraction/gold.jsonl` still matches |
+| `run_extraction_eval.py` | Score a claim extractor on the gold set; writes `results/<date>_extraction_<split>_<extractor>/` |
+| `results_table.py` | Markdown table of every recorded run (`--kind extraction` for extractor runs) |
 | `common.py` | Paths, seed and split sizes shared by the scripts |
 | `splits/` | Frozen manifests (`*.jsonl`) and their build statistics (`*.meta.json`) |
+| `extraction/` | Hand-labelled claim-extraction gold set, guidelines and licence note |
 | `configs/` | Settings tuned on dev, read by `run_eval.py` |
 | `results/` | One folder per run: `run.json`, `predictions.jsonl`, `summary.md` |
 

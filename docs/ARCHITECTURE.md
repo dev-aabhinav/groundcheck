@@ -145,6 +145,34 @@ Library code lives in `groundcheck/evaluation/` (importable, typed, unit-tested)
 
 Diagrams of the data flow and of an eval run are in [EVALUATION.md](EVALUATION.md).
 
+## Claim extraction (M2)
+
+```mermaid
+flowchart TD
+    A[answer text] --> U["sentence_units()<br/>split sentences, attach [n] markers<br/>to the sentence before them"]
+    U --> F{make_extractor}
+    F -->|"no key or demo mode"| R["RuleBasedExtractor<br/>one claim per claim-like sentence"]
+    F -->|"key set, demo off"| L["LLMClaimExtractor<br/>numbered sentences → JSON"]
+    L -->|"API error, refusal, bad JSON"| R
+    L --> V["validate items<br/>drop bad sentence numbers"]
+    V --> C["Claim(text, span of its sentence, cited ids)"]
+    R --> C
+```
+
+| Module | Role |
+|---|---|
+| `groundcheck/claims/citations.py` | Finds `[1]`, `[2, 3]` markers; strips them from claim text |
+| `groundcheck/claims/base.py` | `sentence_units()`, `ExtractionResult`, `ClaimExtractor` protocol |
+| `groundcheck/claims/rule_based.py` | Baseline and fallback: each claim-like sentence is one claim |
+| `groundcheck/claims/llm_extractor.py` | Prompt, JSON schema, validation, fallback to rules |
+| `groundcheck/claims/factory.py` | Picks the extractor from settings; never spends money by default |
+| `groundcheck/llm/base.py` | `LLMClient` protocol, `LLMResponse`, `LLMError` (carries cost already spent) |
+| `groundcheck/llm/anthropic_client.py` | Structured-output client (JSON schema), token-based cost |
+| `groundcheck/llm/pricing.py` | Dated price table; unknown models are refused |
+| `groundcheck/evaluation/extraction.py` | Scores extractors against the gold set (ADR 0023) |
+
+The model never gives character offsets: it names a sentence number and the span comes from our own splitter, so highlights can never point at text that is not in the answer.
+
 ## Life of a check request *(planned, M6)*
 
 ```mermaid

@@ -26,3 +26,4 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0020](0020-github-actions-ci.md) | GitHub Actions for CI/CD | accepted |
 | [0021](0021-evaluation-datasets-and-splits.md) | FEVER (gold evidence) and RAGTruth as evaluation datasets, with frozen manifests | accepted |
 | [0022](0022-metrics-and-confidence-intervals.md) | Macro-F1 and flag precision/recall as headline metrics, with group bootstrap intervals | accepted |
+| [0023](0023-claim-extraction-evaluation.md) | Evaluate claim extraction on a small hand-labelled set with word-overlap matching | accepted |

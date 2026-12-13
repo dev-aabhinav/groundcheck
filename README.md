@@ -13,7 +13,7 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M1 (evaluation harness and baselines). Only the trivial baselines are measured so far; the real verifiers arrive in M4. The live demo and demo GIF will appear here in M9.
+> **Status:** milestone M2 (claim extraction). Verification is measured for trivial baselines only; the real verifiers arrive in M4. The LLM claim extractor is built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
 
 ## Results
 
@@ -27,6 +27,14 @@ Test-split results so far are **baselines only**: the floor that later methods m
 | ragtruth | test | word_overlap | 2976 | 0.333 [0.318, 0.348] | 0.156 [0.130, 0.185] | 0.514 [0.448, 0.580] | 0.703 [0.676, 0.729] | 0.111 [0.088, 0.134] | 0.08 ms | $0.00 | [2026-12-13_ragtruth_test_word_overlap](eval/results/2026-12-13_ragtruth_test_word_overlap/summary.md) |
 
 "Flag" treats *contradicted* or *not enough info* as the positive class. On RAGTruth, always answering "supported" gets 0.914 accuracy but catches no problems, which is why macro-F1 and flag recall are the headline metrics. Hardware: Intel Xeon @ 2.30GHz, 4 logical CPUs.
+
+**Claim extraction** (hand-labelled set of 18 answers, test split; see [docs/EVALUATION.md](docs/EVALUATION.md#claim-extraction-m2) and [ADR 0023](docs/adr/0023-claim-extraction-evaluation.md)):
+
+| Split | Extractor | Answers | Gold claims | Predicted claims | Claim recall | Claim precision | Gold claims per matched prediction | Check-worthy precision | Check-worthy recall | Cost | Run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| test | rule_based | 12 | 190 | 87 | 0.689 [0.557, 0.796] | 0.667 [0.569, 0.767] | 2.259 [1.965, 2.619] | 0.897 [0.830, 0.961] | 1.000 [1.000, 1.000] | $0.0000 | [2026-12-13_extraction_test_rule_based](eval/results/2026-12-13_extraction_test_rule_based/summary.md) |
+
+The rule-based baseline picks the right sentences but keeps about two facts per claim and leaves pronouns unresolved. LLM extractor: not measured yet.
 
 ## How it works
 
