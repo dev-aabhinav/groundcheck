@@ -1,0 +1,52 @@
+"""Runtime settings, read from environment variables (and an optional .env file).
+
+Every setting has the prefix GROUNDCHECK_, e.g. GROUNDCHECK_DEMO_MODE=true.
+Secrets such as the LLM API key are only ever read from the environment;
+they are never written in code or committed (see .env.example).
+"""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="GROUNDCHECK_",
+        env_file=".env",
+        extra="ignore",  # other tools' variables in .env must not crash startup
+    )
+
+    env: Literal["dev", "test", "prod"] = "dev"
+
+    # SecretStr hides the value in repr() and logs ("**********"), so printing
+    # the settings object can never leak the key.
+    llm_api_key: SecretStr | None = None
+
+    database_url: str = "postgresql://groundcheck:groundcheck@localhost:5432/groundcheck"
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Cost controls. gt=0 rejects zero or negative values at startup, not at
+    # the first request.
+    daily_budget_usd: float = Field(default=1.0, gt=0)
+    rate_limit_per_minute: int = Field(default=10, gt=0)
+
+    # Safe default: with no explicit opt-out, the app never calls a paid API.
+    demo_mode: bool = True
+
+    @property
+    def llm_enabled(self) -> bool:
+        """LLM features run only with a key and with demo mode off."""
+        return self.llm_api_key is not None and not self.demo_mode
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Build Settings once per process and reuse it.
+
+    lru_cache on a no-argument function is a simple singleton. Tests call
+    get_settings.cache_clear() after changing environment variables.
+    """
+    return Settings()
