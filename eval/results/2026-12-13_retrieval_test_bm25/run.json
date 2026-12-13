@@ -1,0 +1,86 @@
+{
+  "chunk_window": 1,
+  "command": "uv run python eval/run_retrieval_eval.py --ranker bm25 --split test --confirm-test",
+  "dataset": "fever_retrieval",
+  "date": "2026-12-13T12:08:13Z",
+  "git": {
+    "commit": "d7b78660ba28a110d211d6ab10f5614aa3ee1e4d",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/fever_retrieval_test.jsonl",
+    "sha256": "a7cacf21fa72c51a12f6876f488eca9346bb353014f6b05acfd7aaa7ae11d4a8"
+  },
+  "metrics": {
+    "evidence_recall@1": {
+      "ci_high": 0.6864492617617617,
+      "ci_low": 0.636029466966967,
+      "value": 0.6620245245245244
+    },
+    "evidence_recall@10": {
+      "ci_high": 0.9680577899327899,
+      "ci_low": 0.9478531209781208,
+      "value": 0.9579365079365079
+    },
+    "evidence_recall@3": {
+      "ci_high": 0.8526539485914486,
+      "ci_low": 0.8138244941369942,
+      "value": 0.8340787215787216
+    },
+    "evidence_recall@5": {
+      "ci_high": 0.913302052052052,
+      "ci_low": 0.8826246782496782,
+      "value": 0.8978925353925354
+    },
+    "hit@1": {
+      "ci_high": 0.725975975975976,
+      "ci_low": 0.6764264264264265,
+      "value": 0.7012012012012012
+    },
+    "hit@10": {
+      "ci_high": 0.9835022522522522,
+      "ci_low": 0.9669481981981982,
+      "value": 0.9752252252252253
+    },
+    "hit@3": {
+      "ci_high": 0.8896584084084084,
+      "ci_low": 0.8528528528528528,
+      "value": 0.8723723723723724
+    },
+    "hit@5": {
+      "ci_high": 0.9436936936936937,
+      "ci_low": 0.9151651651651652,
+      "value": 0.9301801801801802
+    },
+    "latency_ms_per_request": {
+      "mean": 1.7482655427898977,
+      "p50": 1.6682595000929723,
+      "p95": 2.5716332999763836
+    },
+    "mean_passages_per_request": 52.587087087087085,
+    "mrr@10": {
+      "ci_high": 0.8160005764693264,
+      "ci_low": 0.7790213874588874,
+      "value": 0.7984183588350255
+    },
+    "n_groups": 1332,
+    "n_queries": 1332
+  },
+  "ranker": {
+    "class": "bm25",
+    "name": "bm25",
+    "params": {
+      "b": 0.75,
+      "k1": 1.5
+    }
+  },
+  "split": "test",
+  "wall_seconds": 2.362037
+}
