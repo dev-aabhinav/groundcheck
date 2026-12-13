@@ -6,7 +6,8 @@ from groundcheck.schemas import Claim, Label, Span, Verdict
 
 def test_label_values_are_plain_strings() -> None:
     # The API and eval files store labels as these exact strings.
-    assert Label.SUPPORTED == "supported"
+    assert Label.SUPPORTED.value == "supported"
+    assert isinstance(Label.SUPPORTED, str)  # StrEnum members are real strings
     assert [label.value for label in Label] == ["supported", "contradicted", "not_enough_info"]
 
 

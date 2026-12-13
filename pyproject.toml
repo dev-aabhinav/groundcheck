@@ -13,6 +13,7 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
+    "numpy>=2.0",
 ]
 
 [dependency-groups]
@@ -22,6 +23,7 @@ dev = [
     "httpx2>=2.0",   # FastAPI's TestClient runs on httpx2 (starlette deprecated plain httpx)
     "ruff>=0.6",
     "mypy>=1.11",
+    "scikit-learn>=1.5",  # only to cross-check our metric code in tests
 ]
 
 [build-system]
@@ -45,7 +47,10 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
-packages = ["groundcheck", "api"]
+# The eval scripts and the tests are type-checked too.
+files = ["groundcheck", "api", "eval", "tests"]
+# eval/*.py import their sibling `common.py` as a top-level module.
+mypy_path = "eval"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
