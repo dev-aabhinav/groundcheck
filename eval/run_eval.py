@@ -19,14 +19,17 @@ from groundcheck.evaluation.datasets import DATASETS, SPLITS, load_split, manife
 from groundcheck.evaluation.runner import record_run
 from groundcheck.evaluation.sources import sha256_of
 from groundcheck.verifiers.base import Verifier
+from groundcheck.verifiers.majority import MajorityVerifier
 from groundcheck.verifiers.word_overlap import WordOverlapVerifier
 
-VERIFIERS = ("word_overlap",)
+VERIFIERS = ("majority", "word_overlap")
 
 
 def make_verifier(name: str) -> Verifier:
     config_path = CONFIGS_DIR / f"{name}.json"
     params = json.loads(config_path.read_text())["params"] if config_path.exists() else {}
+    if name == "majority":
+        return MajorityVerifier()
     if name == "word_overlap":
         return WordOverlapVerifier(**params)
     raise ValueError(f"unknown verifier {name!r}")

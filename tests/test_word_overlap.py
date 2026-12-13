@@ -46,3 +46,11 @@ def test_threshold_must_be_a_fraction() -> None:
 def test_satisfies_the_verifier_protocol() -> None:
     verifier: Verifier = WordOverlapVerifier(threshold=0.3)  # mypy checks this line
     assert verifier.params() == {"threshold": 0.3}
+
+
+def test_majority_baseline_always_says_supported() -> None:
+    from groundcheck.verifiers.majority import MajorityVerifier
+
+    verifier: Verifier = MajorityVerifier()
+    result = verifier.verify("Anything at all.", [])
+    assert result.label is Label.SUPPORTED and result.confidence == 1.0
