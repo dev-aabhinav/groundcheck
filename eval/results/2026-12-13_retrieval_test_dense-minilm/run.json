@@ -1,0 +1,87 @@
+{
+  "chunk_window": 1,
+  "command": "uv run python eval/run_retrieval_eval.py --ranker dense-minilm --split test --confirm-test",
+  "dataset": "fever_retrieval",
+  "date": "2026-12-13T12:11:04Z",
+  "git": {
+    "commit": "627b604555ed183c7060382ab41fb677bcd4fe57",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/fever_retrieval_test.jsonl",
+    "sha256": "a7cacf21fa72c51a12f6876f488eca9346bb353014f6b05acfd7aaa7ae11d4a8"
+  },
+  "metrics": {
+    "evidence_recall@1": {
+      "ci_high": 0.6464363023738023,
+      "ci_low": 0.5954226547976549,
+      "value": 0.6202774202774203
+    },
+    "evidence_recall@10": {
+      "ci_high": 0.9764224492349493,
+      "ci_low": 0.9613823198198198,
+      "value": 0.9689957814957815
+    },
+    "evidence_recall@3": {
+      "ci_high": 0.8554822232947235,
+      "ci_low": 0.8184378128128128,
+      "value": 0.8381202631202631
+    },
+    "evidence_recall@5": {
+      "ci_high": 0.913696509009009,
+      "ci_low": 0.8849791756041756,
+      "value": 0.8991008866008865
+    },
+    "hit@1": {
+      "ci_high": 0.6794294294294294,
+      "ci_low": 0.6298423423423424,
+      "value": 0.6546546546546547
+    },
+    "hit@10": {
+      "ci_high": 0.996996996996997,
+      "ci_low": 0.987987987987988,
+      "value": 0.9924924924924925
+    },
+    "hit@3": {
+      "ci_high": 0.8964151651651651,
+      "ci_low": 0.8633633633633634,
+      "value": 0.8806306306306306
+    },
+    "hit@5": {
+      "ci_high": 0.9512012012012012,
+      "ci_low": 0.9256756756756757,
+      "value": 0.9384384384384384
+    },
+    "latency_ms_per_request": {
+      "mean": 219.4066845645531,
+      "p50": 206.44232099971305,
+      "p95": 357.79447475006236
+    },
+    "mean_passages_per_request": 52.587087087087085,
+    "mrr@10": {
+      "ci_high": 0.7940366705991707,
+      "ci_low": 0.7608136782615949,
+      "value": 0.7774557295390628
+    },
+    "n_groups": 1332,
+    "n_queries": 1332
+  },
+  "ranker": {
+    "class": "dense:all-MiniLM-L6-v2",
+    "name": "dense-minilm",
+    "params": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "query_prefix": "",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    }
+  },
+  "split": "test",
+  "wall_seconds": 292.329643
+}
