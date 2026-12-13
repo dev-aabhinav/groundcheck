@@ -1,0 +1,50 @@
+# Local stack: the API plus the Postgres and Redis it will use from M6 on.
+# Start with:  docker compose up --build    then open http://localhost:8000/health
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/api.Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false   # works on a fresh clone with no .env (safe defaults)
+    environment:
+      # Inside the Compose network, services reach each other by service name,
+      # not localhost.
+      GROUNDCHECK_DATABASE_URL: postgresql://groundcheck:groundcheck@postgres:5432/groundcheck
+      GROUNDCHECK_REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      # Local-only development credentials, not secrets.
+      POSTGRES_USER: groundcheck
+      POSTGRES_PASSWORD: groundcheck
+      POSTGRES_DB: groundcheck
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U groundcheck"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
