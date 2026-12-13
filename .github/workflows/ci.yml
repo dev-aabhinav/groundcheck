@@ -1,0 +1,38 @@
+# Continuous integration: runs on every push to main and on pull requests.
+# A red check here means "do not deploy" (deployment is added in M9).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel an older run of the same branch when a newer commit arrives.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Lint, type-check, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      # --locked fails if uv.lock is out of date with pyproject.toml, so CI
+      # never silently resolves different versions than a developer has.
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  docker:
+    name: Build API image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Build only (no push): proves the Dockerfile still works.
+      - run: docker build -f deploy/api.Dockerfile -t groundcheck-api:ci .
