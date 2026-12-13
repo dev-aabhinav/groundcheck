@@ -9,6 +9,7 @@ import pytest
 from groundcheck.evaluation.datasets import fever, ragtruth
 from groundcheck.evaluation.splits import write_jsonl
 from groundcheck.schemas import Label, Span
+from groundcheck.text import is_claim_like
 
 
 def fake_raw(
@@ -112,9 +113,9 @@ def test_sentence_label_precedence_and_boundaries() -> None:
 
 
 def test_is_claim_like() -> None:
-    assert ragtruth.is_claim_like("The bar has street parking.")
-    assert not ragtruth.is_claim_like("Sure thing!")
-    assert not ragtruth.is_claim_like("Here is a short summary of it:")
+    assert is_claim_like("The bar has street parking.")
+    assert not is_claim_like("Sure thing!")
+    assert not is_claim_like("Here is a short summary of it:")
 
 
 def test_context_text_for_each_task() -> None:

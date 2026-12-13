@@ -9,62 +9,8 @@ verifier must clearly beat.
 from collections.abc import Sequence
 
 from groundcheck.schemas import Label
-from groundcheck.text import word_tokens
+from groundcheck.text import content_words
 from groundcheck.verifiers.base import VerifierResult
-
-# Very common words carry no evidence; counting them would make every claim
-# look supported. A short hand-written list keeps the baseline transparent.
-STOPWORDS = frozenset(
-    [
-        "a",
-        "an",
-        "the",
-        "and",
-        "or",
-        "but",
-        "of",
-        "to",
-        "in",
-        "on",
-        "at",
-        "by",
-        "for",
-        "with",
-        "from",
-        "as",
-        "is",
-        "are",
-        "was",
-        "were",
-        "be",
-        "been",
-        "being",
-        "it",
-        "its",
-        "this",
-        "that",
-        "these",
-        "those",
-        "he",
-        "she",
-        "they",
-        "his",
-        "her",
-        "their",
-        "has",
-        "have",
-        "had",
-        "do",
-        "does",
-        "did",
-        "not",
-        "no",
-    ]
-)
-
-
-def content_words(text: str) -> set[str]:
-    return {t for t in word_tokens(text) if t not in STOPWORDS}
 
 
 class WordOverlapVerifier:

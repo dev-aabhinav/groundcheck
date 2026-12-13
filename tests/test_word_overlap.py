@@ -1,8 +1,9 @@
 import pytest
 
 from groundcheck.schemas import Label
+from groundcheck.text import content_words
 from groundcheck.verifiers.base import Verifier
-from groundcheck.verifiers.word_overlap import WordOverlapVerifier, content_words
+from groundcheck.verifiers.word_overlap import WordOverlapVerifier
 
 
 def test_stopwords_are_ignored() -> None:

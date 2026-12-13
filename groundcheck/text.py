@@ -105,3 +105,68 @@ _WORD = re.compile(r"[a-z0-9]+")
 def word_tokens(text: str) -> list[str]:
     """Lowercase alphanumeric tokens: 'U.S. in 2010!' -> ['u', 's', 'in', '2010']."""
     return _WORD.findall(text.lower())
+
+
+# Very common words carry no evidence; counting them would make any two texts
+# look related. A short hand-written list keeps every use of it transparent.
+STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "but",
+        "of",
+        "to",
+        "in",
+        "on",
+        "at",
+        "by",
+        "for",
+        "with",
+        "from",
+        "as",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "it",
+        "its",
+        "this",
+        "that",
+        "these",
+        "those",
+        "he",
+        "she",
+        "they",
+        "his",
+        "her",
+        "their",
+        "has",
+        "have",
+        "had",
+        "do",
+        "does",
+        "did",
+        "not",
+        "no",
+    }
+)
+
+
+def content_words(text: str) -> set[str]:
+    """Distinct non-stopword tokens: 'The glue is in the pizza' -> {'glue', 'pizza'}."""
+    return {t for t in word_tokens(text) if t not in STOPWORDS}
+
+
+MIN_CLAIM_WORDS = 4  # shorter pieces are fragments ("Sure!"), not checkable claims
+
+
+def is_claim_like(text: str) -> bool:
+    """Cheap filter for pieces that cannot be claims: very short fragments and
+    headings that end with a colon ("Here is a summary:")."""
+    return len(word_tokens(text)) >= MIN_CLAIM_WORDS and not text.rstrip().endswith(":")

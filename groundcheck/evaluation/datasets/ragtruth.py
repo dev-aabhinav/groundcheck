@@ -27,10 +27,9 @@ from groundcheck.evaluation.sources import raw_path
 from groundcheck.evaluation.splits import read_jsonl, sample_per_stratum
 from groundcheck.evaluation.types import EvalExample
 from groundcheck.schemas import Label, Span
-from groundcheck.text import split_sentences, word_tokens
+from groundcheck.text import is_claim_like, split_sentences
 
 UPSTREAM_SPLIT = {"dev": "train", "test": "test"}
-MIN_WORDS = 4  # shorter "sentences" are fragments or headings, not claims
 
 
 def sentence_label(sentence: Span, hallucinations: list[dict[str, Any]]) -> Label:
@@ -46,11 +45,6 @@ def sentence_label(sentence: Span, hallucinations: list[dict[str, Any]]) -> Labe
     if any("Baseless" in k for k in kinds):
         return Label.NOT_ENOUGH_INFO
     return Label.SUPPORTED
-
-
-def is_claim_like(text: str) -> bool:
-    """Drop fragments ("Sure!") and headings ("Here is a summary:")."""
-    return len(word_tokens(text)) >= MIN_WORDS and not text.rstrip().endswith(":")
 
 
 def context_text(source: dict[str, Any]) -> str:
