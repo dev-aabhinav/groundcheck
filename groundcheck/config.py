@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # SecretStr hides the value in repr() and logs ("**********"), so printing
     # the settings object can never leak the key.
     llm_api_key: SecretStr | None = None
+    # Model id for the claim extractor and LLM judge; must have a price in
+    # groundcheck/llm/pricing.py. Proposed default: see ADR 0013.
+    llm_model: str = "claude-haiku-5-5"
 
     database_url: str = "postgresql://groundcheck:groundcheck@localhost:5432/groundcheck"
     redis_url: str = "redis://localhost:6379/0"
