@@ -1,0 +1,93 @@
+{
+  "chunk_window": 1,
+  "command": "uv run python eval/run_retrieval_eval.py --ranker bm25-rerank --split dev",
+  "dataset": "fever_retrieval",
+  "date": "2026-12-13T12:06:27Z",
+  "git": {
+    "commit": "822822877fafb096d20e16170fa16038f2f26a9b",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/fever_retrieval_dev.jsonl",
+    "sha256": "cacb8f52f2c10680f700213de94a87cd54f05b68bf93f6a11c467606d49aaf52"
+  },
+  "metrics": {
+    "evidence_recall@1": {
+      "ci_high": 0.8183245745745746,
+      "ci_low": 0.7586273773773774,
+      "value": 0.7886636636636637
+    },
+    "evidence_recall@10": {
+      "ci_high": 0.9816686329186327,
+      "ci_low": 0.9600739131989131,
+      "value": 0.9717288717288718
+    },
+    "evidence_recall@3": {
+      "ci_high": 0.9258115258115257,
+      "ci_low": 0.8859730265980267,
+      "value": 0.9062455312455313
+    },
+    "evidence_recall@5": {
+      "ci_high": 0.9567969755469755,
+      "ci_low": 0.9274413699413698,
+      "value": 0.9429572429572429
+    },
+    "hit@1": {
+      "ci_high": 0.8648648648648649,
+      "ci_low": 0.8048048048048048,
+      "value": 0.8348348348348348
+    },
+    "hit@10": {
+      "ci_high": 0.9954954954954955,
+      "ci_low": 0.978978978978979,
+      "value": 0.987987987987988
+    },
+    "hit@3": {
+      "ci_high": 0.9579579579579579,
+      "ci_low": 0.9204204204204204,
+      "value": 0.93993993993994
+    },
+    "hit@5": {
+      "ci_high": 0.9864864864864865,
+      "ci_low": 0.963963963963964,
+      "value": 0.975975975975976
+    },
+    "latency_ms_per_request": {
+      "mean": 113.97418178229158,
+      "p50": 104.69832800004042,
+      "p95": 186.60142574992733
+    },
+    "mean_passages_per_request": 48.067567567567565,
+    "mrr@10": {
+      "ci_high": 0.9146710102960104,
+      "ci_low": 0.8739489042614044,
+      "value": 0.8940410648743984
+    },
+    "n_groups": 666,
+    "n_queries": 666
+  },
+  "ranker": {
+    "class": "rerank:ms-marco-MiniLM-L6-v2(bm25)",
+    "name": "bm25-rerank",
+    "params": {
+      "depth": 20,
+      "first_stage": {
+        "bm25": {
+          "b": 0.75,
+          "k1": 1.5
+        }
+      },
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+    }
+  },
+  "split": "dev",
+  "wall_seconds": 75.951255
+}
