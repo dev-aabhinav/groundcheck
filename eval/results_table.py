@@ -3,6 +3,7 @@
     uv run python eval/results_table.py              # all verifier runs
     uv run python eval/results_table.py --split test
     uv run python eval/results_table.py --kind extraction
+    uv run python eval/results_table.py --kind retrieval --split test
 
 Tables in README.md and docs/EVALUATION.md are pasted from this output, so no
 number is ever typed by hand.
@@ -40,13 +41,39 @@ def extraction_table(split: str | None) -> None:
         )
 
 
+def retrieval_table(split: str | None) -> None:
+    print(
+        "| Split | Ranker | Queries | Hit@1 | Hit@5 | Hit@10 | Evidence recall@5 | MRR@10 "
+        "| Latency/request (mean, p95) | Run |"
+    )
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for path in sorted(RESULTS_DIR.glob("*/run.json")):
+        run = json.loads(path.read_text())
+        if run["dataset"] != "fever_retrieval" or (split and run["split"] != split):
+            continue
+        m = run["metrics"]
+        lat = m["latency_ms_per_request"]
+        print(
+            f"| {run['split']} | {run['ranker']['name']} | {m['n_queries']} "
+            f"| {fmt(m['hit@1'])} | {fmt(m['hit@5'])} | {fmt(m['hit@10'])} "
+            f"| {fmt(m['evidence_recall@5'])} | {fmt(m['mrr@10'])} "
+            f"| {lat['mean']:.0f} / {lat['p95']:.0f} ms "
+            f"| [{path.parent.name}](eval/results/{path.parent.name}/summary.md) |"
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("dev", "test"))
-    parser.add_argument("--kind", choices=("verification", "extraction"), default="verification")
+    parser.add_argument(
+        "--kind", choices=("verification", "extraction", "retrieval"), default="verification"
+    )
     args = parser.parse_args()
     if args.kind == "extraction":
         extraction_table(args.split)
+        return
+    if args.kind == "retrieval":
+        retrieval_table(args.split)
         return
 
     print(
@@ -56,7 +83,9 @@ def main() -> None:
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for path in sorted(RESULTS_DIR.glob("*/run.json")):
         run = json.loads(path.read_text())
-        if run["dataset"] == "extraction" or (args.split and run["split"] != args.split):
+        if run["dataset"] in ("extraction", "fever_retrieval") or (
+            args.split and run["split"] != args.split
+        ):
             continue
         m = run["metrics"]
         flag = m["flag_not_supported"]
