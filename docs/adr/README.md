@@ -1,0 +1,26 @@
+# Architecture Decision Records
+
+One file per significant decision. Template: [0000-template.md](0000-template.md).
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions as ADRs | accepted |
+| [0002](0002-python-for-backend-and-ml.md) | Python 3.11+ for the backend and ML code | accepted |
+| [0003](0003-uv-for-dependency-management.md) | uv for dependency management | accepted |
+| [0004](0004-fastapi-for-the-http-api.md) | FastAPI for the HTTP API | accepted |
+| [0005](0005-monorepo-layout.md) | One repository with library, API, web, eval and deploy folders | accepted |
+| [0006](0006-ruff-and-mypy-for-code-quality.md) | Ruff for lint and format, mypy (strict) for type checking | accepted |
+| [0007](0007-three-label-verdict-scheme.md) | Three verdict labels: Supported, Contradicted, Not enough info | accepted |
+| [0008](0008-claim-extraction.md) | Claim extraction with an LLM, plus a rule-based splitter as fallback and baseline | accepted (model choice depends on ADR 0013) |
+| [0009](0009-bm25s-for-keyword-search.md) | BM25 keyword search with bm25s | accepted |
+| [0010](0010-sentence-transformers-embeddings.md) | Open sentence-transformers model for embeddings | accepted (exact checkpoint chosen by measurement in M3) |
+| [0011](0011-cross-encoder-reranking.md) | Open cross-encoder for re-ranking | accepted (kept only if M3 shows it improves recall@k) |
+| [0012](0012-nli-verifier-deberta-onnx.md) | Open DeBERTa-v3 NLI model, exported to ONNX and quantized, as the first verifier | accepted (exact checkpoint chosen in M4) |
+| [0013](0013-llm-judge-provider.md) | Hosted LLM for the judge and claim extractor | proposed (needs the owner's approval before any paid call) |
+| [0014](0014-in-memory-vector-search.md) | In-memory exact vector search with NumPy instead of FAISS | accepted (changes the default in the original plan) |
+| [0015](0015-redis-for-caching.md) | Redis for caching verifier results | accepted |
+| [0016](0016-postgresql-for-persistence.md) | PostgreSQL for saved checks and eval runs | accepted |
+| [0017](0017-custom-evaluation-harness.md) | Custom evaluation harness with results as versioned files | accepted |
+| [0018](0018-nextjs-frontend.md) | Next.js + TypeScript + Tailwind for the web app | accepted |
+| [0019](0019-hosting.md) | Hosting | proposed (decided in M9 after checking current prices and free tiers, with the owner's approval) |
+| [0020](0020-github-actions-ci.md) | GitHub Actions for CI/CD | accepted |
