@@ -6,6 +6,7 @@ they are never written in code or committed (see .env.example).
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -27,6 +28,10 @@ class Settings(BaseSettings):
     # Model id for the claim extractor and LLM judge; must have a price in
     # groundcheck/llm/pricing.py. Proposed default: see ADR 0013.
     llm_model: str = "claude-haiku-5-5"
+
+    # Where downloaded model files (pinned ONNX exports, ~300 MB) are cached.
+    # Git-ignored; a Docker image can bake them in at build time (M9).
+    model_dir: Path = Path("models")
 
     database_url: str = "postgresql://groundcheck:groundcheck@localhost:5432/groundcheck"
     redis_url: str = "redis://localhost:6379/0"
