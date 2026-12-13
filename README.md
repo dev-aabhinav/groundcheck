@@ -13,11 +13,20 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M0 (project setup and design decisions). Nothing is measured yet, so there are no results to report. The live demo, results table and demo GIF will appear here as later milestones land.
+> **Status:** milestone M1 (evaluation harness and baselines). Only the trivial baselines are measured so far; the real verifiers arrive in M4. The live demo and demo GIF will appear here in M9.
 
 ## Results
 
-Not measured yet. Every number that appears here will link to its raw results in `eval/results/` or `bench/results/`.
+Test-split results so far are **baselines only**: the floor that later methods must beat. Values are shown with 95% bootstrap confidence intervals and are generated from `eval/results/*/run.json` by `eval/results_table.py`. Methodology, datasets, licences and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
+
+| Dataset | Split | Verifier | n | Macro-F1 | Flag precision | Flag recall | Accuracy | ECE | Latency/claim (mean) | Cost/1k claims | Run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fever | test | majority | 2000 | 0.167 [0.159, 0.174] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.334 [0.313, 0.353] | 0.666 [0.647, 0.687] | 0.00 ms | $0.00 | [2026-12-13_fever_test_majority](eval/results/2026-12-13_fever_test_majority/summary.md) |
+| fever | test | word_overlap | 2000 | 0.332 [0.316, 0.350] | 0.908 [0.878, 0.934] | 0.259 [0.235, 0.282] | 0.432 [0.410, 0.455] | 0.289 [0.268, 0.309] | 0.01 ms | $0.00 | [2026-12-13_fever_test_word_overlap](eval/results/2026-12-13_fever_test_word_overlap/summary.md) |
+| ragtruth | test | majority | 2976 | 0.318 [0.316, 0.320] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.914 [0.900, 0.926] | 0.086 [0.074, 0.100] | 0.00 ms | $0.00 | [2026-12-13_ragtruth_test_majority](eval/results/2026-12-13_ragtruth_test_majority/summary.md) |
+| ragtruth | test | word_overlap | 2976 | 0.333 [0.318, 0.348] | 0.156 [0.130, 0.185] | 0.514 [0.448, 0.580] | 0.703 [0.676, 0.729] | 0.111 [0.088, 0.134] | 0.08 ms | $0.00 | [2026-12-13_ragtruth_test_word_overlap](eval/results/2026-12-13_ragtruth_test_word_overlap/summary.md) |
+
+"Flag" treats *contradicted* or *not enough info* as the positive class. On RAGTruth, always answering "supported" gets 0.914 accuracy but catches no problems, which is why macro-F1 and flag recall are the headline metrics. Hardware: Intel Xeon @ 2.30GHz, 4 logical CPUs.
 
 ## How it works
 
@@ -54,16 +63,24 @@ docker compose up --build
 curl http://localhost:8000/health
 ```
 
+Evaluation (downloads ~130 MB of pinned, checksum-verified data into `data/raw/`):
+
+```bash
+uv run python eval/prepare_data.py                                    # download + verify data
+uv run python eval/run_eval.py --dataset fever --split dev --verifier word_overlap
+uv run python eval/results_table.py                                   # table of all recorded runs
+```
+
 Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (strict), `pytest`, and a Docker image build.
 
 ## Repository map
 
 | Path | What it holds |
 |---|---|
-| `groundcheck/` | Core library: data models, settings, pipeline stages |
+| `groundcheck/` | Core library: data models, settings, text utilities, verifiers, evaluation harness |
 | `api/` | FastAPI application |
 | `tests/` | Unit tests |
-| `eval/` | Evaluation harness and versioned results *(M1)* |
+| `eval/` | Evaluation scripts, frozen split manifests, tuned configs and versioned results |
 | `bench/` | Latency and cost benchmarks *(M4/M6)* |
 | `web/` | Next.js frontend *(M7)* |
 | `deploy/` | Dockerfiles and deployment config |
@@ -71,7 +88,7 @@ Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (str
 
 ## Limitations
 
-Not measured yet. Known by design: GroundCheck can only judge against the sources it is given; credibility scores describe the *kind* of source, not whether a publisher is right.
+See the limitations section of [docs/EVALUATION.md](docs/EVALUATION.md). Known by design: GroundCheck can only judge against the sources it is given; credibility scores describe the *kind* of source, not whether a publisher is right.
 
 ## Licence
 

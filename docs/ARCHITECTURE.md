@@ -1,6 +1,6 @@
 # GroundCheck architecture
 
-Version 1 (M0). Parts marked *(planned, Mx)* are designed but not built yet; this document is updated at each milestone.
+Version 2 (M1: evaluation harness added). Parts marked *(planned, Mx)* are designed but not built yet; this document is updated at each milestone.
 
 ## The idea in one picture
 
@@ -36,7 +36,7 @@ flowchart LR
         PG[("PostgreSQL: saved checks, eval runs *M6*")]
     end
     LLM["Hosted LLM API *M2/M4, paid, capped*"]
-    EVAL["eval/ harness *M1*"] --> LIB
+    EVAL["eval/ scripts + groundcheck.evaluation"] --> LIB
     WEB --> API
     EXT --> API
     TOOLS --> API
@@ -70,7 +70,7 @@ flowchart TD
 | Claim extraction | answer text | `Claim` list with `source_span` | LLM, rule-based fallback ([0008](adr/0008-claim-extraction.md)) |
 | Chunking | `Source` | `Passage` list with spans | fixed-size sentence windows (M3) |
 | Retrieval | claim, passages | top-k passages | BM25 + embeddings + re-rank ([0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
-| Verification | claim, top-k passages | `Verdict` | NLI → LLM cascade ([0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
+| Verification | claim, top-k passages | `Verdict` (`VerifierResult` inside the library) | NLI → LLM cascade ([0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
 | Citation check | claims, verdicts, citations | citation precision/recall | M5 |
 | Credibility | source | score + reasons | M5 |
 
@@ -126,6 +126,24 @@ classDiagram
 ```
 
 Spans are half-open `[start, end)` character offsets, like Python slices. Every claim keeps a span into the original answer so the UI can highlight the exact sentence even when the claim text was rewritten.
+
+## Evaluation harness (M1)
+
+Library code lives in `groundcheck/evaluation/` (importable, typed, unit-tested); thin command-line scripts live in `eval/`, next to the committed manifests (`eval/splits/`), tuned settings (`eval/configs/`) and run records (`eval/results/`).
+
+| Module | Role |
+|---|---|
+| `groundcheck/evaluation/sources.py` | Pinned raw files (revision + SHA-256), download and verification |
+| `groundcheck/evaluation/datasets/{fever,ragtruth}.py` | Label mapping, manifest builders, loaders → `EvalExample` |
+| `groundcheck/evaluation/splits.py` | Stratified seeded sampling, JSONL manifests |
+| `groundcheck/evaluation/metrics.py` | Per-label P/R/F1, macro-F1, flag P/R, ECE, reliability bins |
+| `groundcheck/evaluation/bootstrap.py` | Group bootstrap confidence intervals |
+| `groundcheck/evaluation/runner.py` | Times each `verify` call, computes metrics, writes the run folder |
+| `groundcheck/verifiers/base.py` | `Verifier` protocol and `VerifierResult` (shared by every verifier) |
+| `groundcheck/verifiers/{majority,word_overlap}.py` | Baselines |
+| `groundcheck/text.py` | Rule-based sentence splitter and tokenizer |
+
+Diagrams of the data flow and of an eval run are in [EVALUATION.md](EVALUATION.md).
 
 ## Life of a check request *(planned, M6)*
 

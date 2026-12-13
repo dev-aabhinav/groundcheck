@@ -24,3 +24,5 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0018](0018-nextjs-frontend.md) | Next.js + TypeScript + Tailwind for the web app | accepted |
 | [0019](0019-hosting.md) | Hosting | proposed (decided in M9 after checking current prices and free tiers, with the owner's approval) |
 | [0020](0020-github-actions-ci.md) | GitHub Actions for CI/CD | accepted |
+| [0021](0021-evaluation-datasets-and-splits.md) | FEVER (gold evidence) and RAGTruth as evaluation datasets, with frozen manifests | accepted |
+| [0022](0022-metrics-and-confidence-intervals.md) | Macro-F1 and flag precision/recall as headline metrics, with group bootstrap intervals | accepted |
