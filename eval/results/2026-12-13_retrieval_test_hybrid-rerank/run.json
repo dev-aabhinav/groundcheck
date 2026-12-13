@@ -1,0 +1,104 @@
+{
+  "chunk_window": 1,
+  "command": "uv run python eval/run_retrieval_eval.py --ranker hybrid-rerank --split test --confirm-test",
+  "dataset": "fever_retrieval",
+  "date": "2026-12-13T12:42:36Z",
+  "git": {
+    "commit": "f43e7540e41034be62a29524d3548cf97a43fc69",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/fever_retrieval_test.jsonl",
+    "sha256": "a7cacf21fa72c51a12f6876f488eca9346bb353014f6b05acfd7aaa7ae11d4a8"
+  },
+  "metrics": {
+    "evidence_recall@1": {
+      "ci_high": 0.7845619726869727,
+      "ci_low": 0.7414779958529959,
+      "value": 0.7622139997139997
+    },
+    "evidence_recall@10": {
+      "ci_high": 0.9837536196911199,
+      "ci_low": 0.9710897504647505,
+      "value": 0.9773934648934649
+    },
+    "evidence_recall@3": {
+      "ci_high": 0.9136614739739741,
+      "ci_low": 0.8840146396396397,
+      "value": 0.8988756613756613
+    },
+    "evidence_recall@5": {
+      "ci_high": 0.9446410249535249,
+      "ci_low": 0.921697367009867,
+      "value": 0.932972257972258
+    },
+    "hit@1": {
+      "ci_high": 0.8280968468468468,
+      "ci_low": 0.7852665165165166,
+      "value": 0.8070570570570571
+    },
+    "hit@10": {
+      "ci_high": 0.9984984984984985,
+      "ci_low": 0.990990990990991,
+      "value": 0.9947447447447447
+    },
+    "hit@3": {
+      "ci_high": 0.9527027027027027,
+      "ci_low": 0.9279279279279279,
+      "value": 0.9406906906906907
+    },
+    "hit@5": {
+      "ci_high": 0.975975975975976,
+      "ci_low": 0.9572072072072072,
+      "value": 0.9669669669669669
+    },
+    "latency_ms_per_request": {
+      "mean": 577.4451863100774,
+      "p50": 542.4007100004928,
+      "p95": 868.0695435500638
+    },
+    "mean_passages_per_request": 52.587087087087085,
+    "mrr@10": {
+      "ci_high": 0.8920652572215072,
+      "ci_low": 0.8634940148481814,
+      "value": 0.8776440130606799
+    },
+    "n_groups": 1332,
+    "n_queries": 1332
+  },
+  "ranker": {
+    "class": "rerank:ms-marco-MiniLM-L6-v2(hybrid(bm25+dense:bge-small-en-v1.5))",
+    "name": "hybrid-rerank",
+    "params": {
+      "depth": 20,
+      "first_stage": {
+        "hybrid(bm25+dense:bge-small-en-v1.5)": {
+          "depth": 50,
+          "rankers": {
+            "bm25": {
+              "b": 0.75,
+              "k1": 1.5
+            },
+            "dense:bge-small-en-v1.5": {
+              "model": "BAAI/bge-small-en-v1.5",
+              "query_prefix": "",
+              "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+            }
+          },
+          "rrf_k": 60
+        }
+      },
+      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+    }
+  },
+  "split": "test",
+  "wall_seconds": 769.246412
+}
