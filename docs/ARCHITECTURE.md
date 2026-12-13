@@ -68,8 +68,8 @@ flowchart TD
 | Stage | Input | Output | Default method (ADR) |
 |---|---|---|---|
 | Claim extraction | answer text | `Claim` list with `source_span` | LLM, rule-based fallback ([0008](adr/0008-claim-extraction.md)) |
-| Chunking | `Source` | `Passage` list with spans | fixed-size sentence windows (M3) |
-| Retrieval | claim, passages | top-k passages | BM25 + embeddings + re-rank ([0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
+| Chunking | `Source` | `Passage` list with spans | one sentence per passage, title used for searching ([0024](adr/0024-retrieval-benchmark.md)) |
+| Retrieval | claim, passages | top-5 passages | BM25 top 20 → cross-encoder re-rank; hybrid with embeddings available ([0026](adr/0026-default-retrieval-configuration.md), [0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
 | Verification | claim, top-k passages | `Verdict` (`VerifierResult` inside the library) | NLI → LLM cascade ([0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
 | Citation check | claims, verdicts, citations | citation precision/recall | M5 |
 | Credibility | source | score + reasons | M5 |
@@ -201,7 +201,7 @@ flowchart LR
 | `groundcheck/evaluation/datasets/fever_retrieval.py` | Benchmark: FEVER claims vs gold pages + 4 distractor pages (ADR 0024) |
 | `groundcheck/evaluation/retrieval.py` | hit@k, evidence recall@k, MRR@10, latency per request |
 
-All claims of one answer are ranked in one call, so the BM25 index and passage embeddings are built once per request. The default configuration is chosen in ADR 0026.
+All claims of one answer are ranked in one call, so the BM25 index and passage embeddings are built once per request. **Default (ADR 0026): BM25 picks 20 candidates per claim, the cross-encoder re-orders them, and the top 5 go to the verifier.** Hybrid + re-rank was tied with it on dev and test hit@5 but about 4.5× slower; it stays available through `groundcheck/retrieval/factory.py`.
 
 ## Life of a check request *(planned, M6)*
 

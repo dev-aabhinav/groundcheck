@@ -1,6 +1,6 @@
 # 0010: Open sentence-transformers model for embeddings
 
-- **Status:** accepted (exact checkpoint chosen by measurement in M3)
+- **Status:** accepted; runtime superseded by ADR 0025 (ONNX Runtime) and checkpoint chosen in ADR 0026 (bge-small-en-v1.5, used only when a dense or hybrid ranker is selected)
 - **Date:** 2026-12-13
 - **Milestone:** M0 (implemented in M3)
 

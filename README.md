@@ -13,7 +13,7 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M2 (claim extraction). Verification is measured for trivial baselines only; the real verifiers arrive in M4. The LLM claim extractor is built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
+> **Status:** milestone M3 (retrieval). Retrieval is measured and its default chosen (BM25 + cross-encoder re-rank). Verification is measured for trivial baselines only; the real verifiers arrive in M4. The LLM claim extractor is built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
 
 ## Results
 
@@ -35,6 +35,20 @@ Test-split results so far are **baselines only**: the floor that later methods m
 | test | rule_based | 12 | 190 | 87 | 0.689 [0.557, 0.796] | 0.667 [0.569, 0.767] | 2.259 [1.965, 2.619] | 0.897 [0.830, 0.961] | 1.000 [1.000, 1.000] | $0.0000 | [2026-12-13_extraction_test_rule_based](eval/results/2026-12-13_extraction_test_rule_based/summary.md) |
 
 The rule-based baseline picks the right sentences but keeps about two facts per claim and leaves pronouns unresolved. LLM extractor: not measured yet.
+
+**Retrieval** (FEVER claims against their Wikipedia pages plus 4 random pages, test split; see [docs/EVALUATION.md](docs/EVALUATION.md#retrieval-m3) and [ADR 0026](docs/adr/0026-default-retrieval-configuration.md)):
+
+| Split | Ranker | Queries | Hit@1 | Hit@5 | Hit@10 | Evidence recall@5 | MRR@10 | Latency/request (mean, p95) | Run |
+|---|---|---|---|---|---|---|---|---|---|
+| test | bm25 | 1332 | 0.701 [0.676, 0.726] | 0.930 [0.915, 0.944] | 0.975 [0.967, 0.984] | 0.898 [0.883, 0.913] | 0.798 [0.779, 0.816] | 2 / 3 ms | [2026-12-13_retrieval_test_bm25](eval/results/2026-12-13_retrieval_test_bm25/summary.md) |
+| test | bm25-rerank | 1332 | 0.806 [0.784, 0.828] | 0.965 [0.956, 0.974] | 0.993 [0.989, 0.997] | 0.931 [0.919, 0.943] | 0.877 [0.862, 0.891] | 125 / 195 ms | [2026-12-13_retrieval_test_bm25-rerank](eval/results/2026-12-13_retrieval_test_bm25-rerank/summary.md) |
+| test | dense-bge | 1332 | 0.665 [0.640, 0.691] | 0.947 [0.934, 0.959] | 0.987 [0.980, 0.993] | 0.909 [0.895, 0.922] | 0.785 [0.767, 0.802] | 408 / 658 ms | [2026-12-13_retrieval_test_dense-bge](eval/results/2026-12-13_retrieval_test_dense-bge/summary.md) |
+| test | dense-bge-instruct | 1332 | 0.729 [0.706, 0.754] | 0.955 [0.944, 0.966] | 0.991 [0.986, 0.995] | 0.921 [0.908, 0.934] | 0.827 [0.812, 0.844] | 402 / 642 ms | [2026-12-13_retrieval_test_dense-bge-instruct](eval/results/2026-12-13_retrieval_test_dense-bge-instruct/summary.md) |
+| test | dense-minilm | 1332 | 0.655 [0.630, 0.679] | 0.938 [0.926, 0.951] | 0.992 [0.988, 0.997] | 0.899 [0.885, 0.914] | 0.777 [0.761, 0.794] | 219 / 358 ms | [2026-12-13_retrieval_test_dense-minilm](eval/results/2026-12-13_retrieval_test_dense-minilm/summary.md) |
+| test | hybrid | 1332 | 0.724 [0.700, 0.749] | 0.947 [0.935, 0.960] | 0.988 [0.982, 0.993] | 0.918 [0.904, 0.932] | 0.820 [0.803, 0.836] | 387 / 614 ms | [2026-12-13_retrieval_test_hybrid](eval/results/2026-12-13_retrieval_test_hybrid/summary.md) |
+| test | hybrid-rerank | 1332 | 0.807 [0.785, 0.828] | 0.967 [0.957, 0.976] | 0.995 [0.991, 0.998] | 0.933 [0.922, 0.945] | 0.878 [0.863, 0.892] | 577 / 868 ms | [2026-12-13_retrieval_test_hybrid-rerank](eval/results/2026-12-13_retrieval_test_hybrid-rerank/summary.md) |
+
+The default is `bm25-rerank`: tied with `hybrid-rerank` on hit@5 (paired difference +0.002 [+0.000, +0.004]) at under a quarter of the latency. FEVER claims reuse their evidence's words, which favours keyword search; retrieval on real AI answers is not measured yet.
 
 ## How it works
 

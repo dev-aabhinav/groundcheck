@@ -1,6 +1,6 @@
 # 0011: Open cross-encoder for re-ranking
 
-- **Status:** accepted (kept only if M3 shows it improves recall@k)
+- **Status:** accepted; kept, because M3 measured a significant gain (ADR 0026: hit@5 +0.035 over BM25 on test); runtime per ADR 0025
 - **Date:** 2026-12-13
 - **Milestone:** M0 (implemented in M3)
 

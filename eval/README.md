@@ -10,7 +10,10 @@ Full methodology and results: [docs/EVALUATION.md](../docs/EVALUATION.md).
 | `show_errors.py` | Print misclassified examples from a (dev) run for error analysis |
 | `sample_extraction.py` | Draw the 18 answers for the extraction gold set; `--check` confirms `extraction/gold.jsonl` still matches |
 | `run_extraction_eval.py` | Score a claim extractor on the gold set; writes `results/<date>_extraction_<split>_<extractor>/` |
-| `results_table.py` | Markdown table of every recorded run (`--kind extraction` for extractor runs) |
+| `prepare_retrieval.py` | Download the pinned Wikipedia dump and build the retrieval manifests and page files (`data/derived/`) |
+| `run_retrieval_eval.py` | Score a ranker on the retrieval benchmark; writes `results/<date>_retrieval_<split>_<ranker>/` |
+| `compare_runs.py` | Paired bootstrap of the per-example difference between two runs on the same split |
+| `results_table.py` | Markdown table of every recorded run (`--kind extraction` or `--kind retrieval` for those runs) |
 | `common.py` | Paths, seed and split sizes shared by the scripts |
 | `splits/` | Frozen manifests (`*.jsonl`) and their build statistics (`*.meta.json`) |
 | `extraction/` | Hand-labelled claim-extraction gold set, guidelines and licence note |

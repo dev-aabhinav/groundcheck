@@ -182,6 +182,91 @@ What the rule-based numbers show:
 - **It cannot resolve pronouns.** On dev, 18 of 21 gold claims of one data-to-text answer are missed because its sentences start with "It" or "The restaurant"; a verifier would have to guess what "It" is.
 - **Dev and test differ a lot** (recall 0.466 vs 0.689): with 6 and 12 answers, one answer full of pronouns moves the score. The intervals overlap and say the same.
 
+## Retrieval (M3)
+
+Retrieval is scored on its own, before any verifier sees a passage: given a claim and a small pool of sources, does the evidence sentence come back in the top 5? Method: [ADR 0024](adr/0024-retrieval-benchmark.md). Default chosen from these runs: [ADR 0026](adr/0026-default-retrieval-configuration.md).
+
+**Benchmark (`fever_retrieval`).** Each query is a FEVER claim labelled SUPPORTS or REFUTES. Its pool is the Wikipedia intro of every page its gold evidence cites, plus 4 random distractor pages (seeded). Pages come from the BEIR copy of the FEVER Wikipedia dump, pinned by revision and SHA-256. Pools are split into one passage per sentence (chunking with exact spans), the page title is prepended for searching only. Dev: 666 queries over 461 pages; test: 1332 queries over 695 pages; 82 and 151 queries need more than one sentence. No query was dropped.
+
+| Dataset | What it is | Source (pinned) | Licence | How we use it |
+|---|---|---|---|---|
+| BEIR FEVER corpus | The full 5.4M-page Wikipedia intro dump used by FEVER, as packaged by BEIR (Thakur et al., 2021) | [BeIR/fever](https://huggingface.co/datasets/BeIR/fever) @ `426aea4` | CC BY-SA 4.0 (BEIR); Wikipedia text CC BY-SA 3.0 | Page text for the retrieval pools. Only page ids and sentence spans are committed. |
+
+```mermaid
+flowchart LR
+    F["FEVER claim<br/>(SUPPORTS / REFUTES)"] --> Q[query]
+    E["gold evidence pages"] --> P["pool: gold pages<br/>+ 4 random pages"]
+    P --> C["one passage per sentence<br/>(title used for search)"]
+    Q --> R["ranker.rank(queries, passages)"]
+    C --> R
+    R --> K["top 10 passage ids"]
+    K --> M["hit@k · evidence recall@k · MRR@10<br/>latency per request<br/>bootstrap over claim groups"]
+```
+
+| Metric | Question it answers |
+|---|---|
+| Hit@k (headline: hit@5) | Is at least one complete gold evidence set in the top k? For multi-sentence evidence, every sentence of a set must be there. |
+| Evidence recall@k | What share of gold sentences is in the top k? Partial credit for multi-sentence evidence. |
+| MRR@10 | How high is the first gold sentence? 1 if first, 0.5 if second, 0 if outside the top 10. |
+| Latency per request | Wall time for one `rank()` call (index build + scoring) for one claim on CPU. |
+
+Rankers (all CPU, ONNX Runtime, no PyTorch, [ADR 0025](adr/0025-onnx-runtime-instead-of-pytorch.md)):
+
+| Name | What it does |
+|---|---|
+| `bm25` | Keyword search with bm25s (k1 = 1.5, b = 0.75) |
+| `dense-minilm` / `dense-bge` / `dense-bge-instruct` | Embedding search with all-MiniLM-L6-v2 or bge-small-en-v1.5 (with and without the query instruction) |
+| `hybrid` | BM25 and `dense-bge` fused by reciprocal rank fusion (k = 60, depth 50) |
+| `bm25-rerank` / `hybrid-rerank` | Top 20 from BM25 or hybrid, re-ordered by the ms-marco-MiniLM-L6-v2 cross-encoder |
+
+Run with `uv run python eval/run_retrieval_eval.py --ranker bm25-rerank --split dev` (test needs `--confirm-test`). Compare two runs with `uv run python eval/compare_runs.py <run_a> <run_b>` (paired bootstrap of the per-query difference).
+
+### Dev (choices made here)
+
+| Split | Ranker | Queries | Hit@1 | Hit@5 | Hit@10 | Evidence recall@5 | MRR@10 | Latency/request (mean, p95) | Run |
+|---|---|---|---|---|---|---|---|---|---|
+| dev | bm25 | 666 | 0.721 [0.689, 0.755] | 0.941 [0.923, 0.961] | 0.973 [0.959, 0.985] | 0.913 [0.893, 0.932] | 0.809 [0.787, 0.834] | 2 / 3 ms | [2026-12-13_retrieval_dev_bm25](../eval/results/2026-12-13_retrieval_dev_bm25/summary.md) |
+| dev | bm25-rerank | 666 | 0.835 [0.805, 0.865] | 0.976 [0.964, 0.986] | 0.988 [0.979, 0.995] | 0.943 [0.927, 0.957] | 0.894 [0.874, 0.915] | 114 / 187 ms | [2026-12-13_retrieval_dev_bm25-rerank](../eval/results/2026-12-13_retrieval_dev_bm25-rerank/summary.md) |
+| dev | dense-bge | 666 | 0.697 [0.664, 0.731] | 0.962 [0.947, 0.977] | 0.989 [0.982, 0.995] | 0.927 [0.910, 0.943] | 0.807 [0.784, 0.830] | 377 / 674 ms | [2026-12-13_retrieval_dev_dense-bge](../eval/results/2026-12-13_retrieval_dev_dense-bge/summary.md) |
+| dev | dense-bge-instruct | 666 | 0.733 [0.700, 0.764] | 0.956 [0.941, 0.972] | 0.988 [0.979, 0.995] | 0.926 [0.909, 0.944] | 0.831 [0.810, 0.853] | 402 / 714 ms | [2026-12-13_retrieval_dev_dense-bge-instruct](../eval/results/2026-12-13_retrieval_dev_dense-bge-instruct/summary.md) |
+| dev | dense-minilm | 666 | 0.668 [0.635, 0.703] | 0.943 [0.925, 0.961] | 0.989 [0.982, 0.995] | 0.908 [0.889, 0.927] | 0.780 [0.757, 0.804] | 193 / 320 ms | [2026-12-13_retrieval_dev_dense-minilm](../eval/results/2026-12-13_retrieval_dev_dense-minilm/summary.md) |
+| dev | hybrid | 666 | 0.739 [0.704, 0.773] | 0.952 [0.935, 0.968] | 0.988 [0.979, 0.995] | 0.922 [0.904, 0.940] | 0.830 [0.807, 0.854] | 376 / 641 ms | [2026-12-13_retrieval_dev_hybrid](../eval/results/2026-12-13_retrieval_dev_hybrid/summary.md) |
+| dev | hybrid-rerank | 666 | 0.838 [0.808, 0.868] | 0.979 [0.968, 0.989] | 0.991 [0.983, 0.997] | 0.946 [0.931, 0.959] | 0.897 [0.878, 0.917] | 513 / 792 ms | [2026-12-13_retrieval_dev_hybrid-rerank](../eval/results/2026-12-13_retrieval_dev_hybrid-rerank/summary.md) |
+
+### Test (run once per ranker, after the default was fixed on dev)
+
+| Split | Ranker | Queries | Hit@1 | Hit@5 | Hit@10 | Evidence recall@5 | MRR@10 | Latency/request (mean, p95) | Run |
+|---|---|---|---|---|---|---|---|---|---|
+| test | bm25 | 1332 | 0.701 [0.676, 0.726] | 0.930 [0.915, 0.944] | 0.975 [0.967, 0.984] | 0.898 [0.883, 0.913] | 0.798 [0.779, 0.816] | 2 / 3 ms | [2026-12-13_retrieval_test_bm25](../eval/results/2026-12-13_retrieval_test_bm25/summary.md) |
+| test | bm25-rerank | 1332 | 0.806 [0.784, 0.828] | 0.965 [0.956, 0.974] | 0.993 [0.989, 0.997] | 0.931 [0.919, 0.943] | 0.877 [0.862, 0.891] | 125 / 195 ms | [2026-12-13_retrieval_test_bm25-rerank](../eval/results/2026-12-13_retrieval_test_bm25-rerank/summary.md) |
+| test | dense-bge | 1332 | 0.665 [0.640, 0.691] | 0.947 [0.934, 0.959] | 0.987 [0.980, 0.993] | 0.909 [0.895, 0.922] | 0.785 [0.767, 0.802] | 408 / 658 ms | [2026-12-13_retrieval_test_dense-bge](../eval/results/2026-12-13_retrieval_test_dense-bge/summary.md) |
+| test | dense-bge-instruct | 1332 | 0.729 [0.706, 0.754] | 0.955 [0.944, 0.966] | 0.991 [0.986, 0.995] | 0.921 [0.908, 0.934] | 0.827 [0.812, 0.844] | 402 / 642 ms | [2026-12-13_retrieval_test_dense-bge-instruct](../eval/results/2026-12-13_retrieval_test_dense-bge-instruct/summary.md) |
+| test | dense-minilm | 1332 | 0.655 [0.630, 0.679] | 0.938 [0.926, 0.951] | 0.992 [0.988, 0.997] | 0.899 [0.885, 0.914] | 0.777 [0.761, 0.794] | 219 / 358 ms | [2026-12-13_retrieval_test_dense-minilm](../eval/results/2026-12-13_retrieval_test_dense-minilm/summary.md) |
+| test | hybrid | 1332 | 0.724 [0.700, 0.749] | 0.947 [0.935, 0.960] | 0.988 [0.982, 0.993] | 0.918 [0.904, 0.932] | 0.820 [0.803, 0.836] | 387 / 614 ms | [2026-12-13_retrieval_test_hybrid](../eval/results/2026-12-13_retrieval_test_hybrid/summary.md) |
+| test | hybrid-rerank | 1332 | 0.807 [0.785, 0.828] | 0.967 [0.957, 0.976] | 0.995 [0.991, 0.998] | 0.933 [0.922, 0.945] | 0.878 [0.863, 0.892] | 577 / 868 ms | [2026-12-13_retrieval_test_hybrid-rerank](../eval/results/2026-12-13_retrieval_test_hybrid-rerank/summary.md) |
+
+Paired comparisons of hit@5 (difference, 95% CI):
+
+| Comparison | Dev | Test | Reading |
+|---|---|---|---|
+| `hybrid-rerank` − `bm25-rerank` | +0.003 [+0.000, +0.008] | +0.002 [+0.000, +0.004] | tied: the interval includes 0 (2 of 666 dev queries differ) |
+| `bm25-rerank` − `bm25` | +0.035 [+0.018, +0.051] | +0.035 [+0.021, +0.049] | the re-ranker helps; significant on both splits |
+
+Hardware: Intel Xeon @ 2.30GHz, 4 logical CPUs, models already downloaded.
+
+What the numbers show:
+- **The cross-encoder is the one change that clearly helps.** It lifts hit@1 from 0.701 to 0.806 on test and hit@5 by 3.5 points, for about 120 ms per claim.
+- **BM25 alone is strong here.** FEVER claims were written by people reading the page, so they reuse its words; BM25 at 2 ms is within 2.5 points of every embedding model at hit@5 on test. This is a property of the benchmark, not a general result (see limitations).
+- **Embeddings and hybrid add little on top of the re-ranker** and cost 3–5× the latency, so the default is `bm25-rerank` ([ADR 0026](adr/0026-default-retrieval-configuration.md)). Hybrid stays in the code for answers that paraphrase their sources.
+- **The bge query instruction** helps hit@1 and MRR but not hit@5, so hybrid uses plain `dense-bge`, chosen on dev.
+- **Dev and test tell the same story:** the two re-rankers lead, BM25 alone is lowest at hit@5, and the paired differences have the same sign and size.
+
+Limitations of this benchmark:
+- **Lexical bias:** FEVER claims share words with their evidence, which favours BM25. Real AI answers paraphrase more; retrieval quality on them is not measured yet.
+- **Easy distractors:** the 4 extra pages are random, not hard negatives, so the pool is small (the gold pages plus 4) and mostly off-topic. Hit@5 near 0.97 would drop with near-duplicate sources.
+- **Wikipedia intros only, English only.**
+- **Latency** is for one claim per request; an answer with many claims costs more, and the first request also loads the models.
+
 ## Known limitations and biases
 
 - **RAGTruth minority classes are small:** 114 contradicted and 143 not-enough-info sentences in test, so their per-label intervals are wide. A larger RAGTruth test set may be built later (it would be a new, documented manifest, not a silent change).
@@ -190,5 +275,6 @@ What the rule-based numbers show:
 - **FEVER NOT ENOUGH INFO evidence** was retrieved by one specific system, so the evidence for those claims has a particular style, which models can learn to recognise.
 - **Possible pre-training exposure:** large models may have seen FEVER or RAGTruth during pre-training; we cannot rule this out and note it with LLM-judge results.
 - **Claim extraction gold set is tiny and single-annotator:** 18 answers, labelled by one person, no agreement figure. Its definition of a claim matches the LLM prompt by design.
+- **Retrieval benchmark favours keyword search:** FEVER claims reuse their evidence's words and the distractor pages are random (see Retrieval above).
 - **English only.**
 - **Latency** is measured on one shared cloud CPU; other hardware will differ.

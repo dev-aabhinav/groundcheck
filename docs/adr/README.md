@@ -13,8 +13,8 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0007](0007-three-label-verdict-scheme.md) | Three verdict labels: Supported, Contradicted, Not enough info | accepted |
 | [0008](0008-claim-extraction.md) | Claim extraction with an LLM, plus a rule-based splitter as fallback and baseline | accepted (model choice depends on ADR 0013) |
 | [0009](0009-bm25s-for-keyword-search.md) | BM25 keyword search with bm25s | accepted |
-| [0010](0010-sentence-transformers-embeddings.md) | Open sentence-transformers model for embeddings | accepted (exact checkpoint chosen by measurement in M3) |
-| [0011](0011-cross-encoder-reranking.md) | Open cross-encoder for re-ranking | accepted (kept only if M3 shows it improves recall@k) |
+| [0010](0010-sentence-transformers-embeddings.md) | Open sentence-transformers model for embeddings | accepted; runs on ONNX Runtime (0025); bge-small-en-v1.5 chosen (0026) |
+| [0011](0011-cross-encoder-reranking.md) | Open cross-encoder for re-ranking | accepted; kept after M3 measured a significant gain (0026) |
 | [0012](0012-nli-verifier-deberta-onnx.md) | Open DeBERTa-v3 NLI model, exported to ONNX and quantized, as the first verifier | accepted (exact checkpoint chosen in M4) |
 | [0013](0013-llm-judge-provider.md) | Hosted LLM for the judge and claim extractor | proposed (needs the owner's approval before any paid call) |
 | [0014](0014-in-memory-vector-search.md) | In-memory exact vector search with NumPy instead of FAISS | accepted (changes the default in the original plan) |
@@ -27,3 +27,6 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0021](0021-evaluation-datasets-and-splits.md) | FEVER (gold evidence) and RAGTruth as evaluation datasets, with frozen manifests | accepted |
 | [0022](0022-metrics-and-confidence-intervals.md) | Macro-F1 and flag precision/recall as headline metrics, with group bootstrap intervals | accepted |
 | [0023](0023-claim-extraction-evaluation.md) | Evaluate claim extraction on a small hand-labelled set with word-overlap matching | accepted |
+| [0024](0024-retrieval-benchmark.md) | Evaluate retrieval on FEVER claims against their gold pages plus distractor pages | accepted |
+| [0025](0025-onnx-runtime-instead-of-pytorch.md) | Run embedding and cross-encoder models with ONNX Runtime, not PyTorch | accepted |
+| [0026](0026-default-retrieval-configuration.md) | Default retrieval is BM25 with cross-encoder re-ranking, top 5 passages per claim | accepted |
