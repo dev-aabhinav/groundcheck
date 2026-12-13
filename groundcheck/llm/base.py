@@ -7,7 +7,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class LLMError(Exception):
     """Any failure to get a usable answer: network/API error, refusal, cut-off
-    output or invalid JSON. Callers catch this one type and fall back."""
+    output or invalid JSON. Callers catch this one type and fall back.
+
+    `cost_usd` is what the failed call still cost (tokens are billed even when
+    the answer is unusable), so budgets stay accurate.
+    """
+
+    def __init__(self, message: str, cost_usd: float = 0.0) -> None:
+        super().__init__(message)
+        self.cost_usd = cost_usd
 
 
 class LLMResponse(BaseModel):

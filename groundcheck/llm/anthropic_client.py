@@ -58,18 +58,18 @@ class AnthropicClient:
         usage = response.usage
         cost = cost_usd(self.model, usage.input_tokens, usage.output_tokens)
         if response.stop_reason == "refusal":
-            raise LLMError("model declined the request")
+            raise LLMError("model declined the request", cost)
         if response.stop_reason == "max_tokens":
-            raise LLMError("output cut off at max_tokens; JSON would be incomplete")
+            raise LLMError("output cut off at max_tokens; JSON would be incomplete", cost)
         text = next((block.text for block in response.content if block.type == "text"), None)
         if text is None:
-            raise LLMError("response contained no text block")
+            raise LLMError("response contained no text block", cost)
         try:
             data = json.loads(text)
         except json.JSONDecodeError as error:
-            raise LLMError(f"response was not valid JSON: {error}") from error
+            raise LLMError(f"response was not valid JSON: {error}", cost) from error
         if not isinstance(data, dict):
-            raise LLMError("expected a JSON object")
+            raise LLMError("expected a JSON object", cost)
         return LLMResponse(
             data=data,
             model=response.model,

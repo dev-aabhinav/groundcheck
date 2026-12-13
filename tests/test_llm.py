@@ -79,10 +79,12 @@ def test_success_parses_json_and_reports_cost() -> None:
     ],
 )
 def test_unusable_responses_raise_llm_error(response: SimpleNamespace, message: str) -> None:
-    with pytest.raises(LLMError, match=message):
+    with pytest.raises(LLMError, match=message) as info:
         client_with(FakeMessages(response)).complete_json(
             system="s", user="u", schema=SCHEMA, max_tokens=10
         )
+    # The tokens were still billed, and the error carries that cost.
+    assert info.value.cost_usd == pytest.approx(cost_usd("claude-haiku-5-5", 1000, 200))
 
 
 def test_sdk_errors_become_llm_error() -> None:
