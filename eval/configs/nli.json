@@ -1,0 +1,33 @@
+{
+  "command": "uv run python eval/tune_nli.py",
+  "date": "2026-12-15",
+  "default": "nli-xsmall",
+  "escalate_below": 0.85,
+  "objective": "mean macro-F1 across FEVER dev and RAGTruth dev",
+  "run": "eval/results/2026-12-15_tuning_nli_dev",
+  "tuned_on": [
+    "fever/dev",
+    "ragtruth/dev"
+  ],
+  "variants": {
+    "nli-base": {
+      "contradict_threshold": 0.85,
+      "mode": "concat",
+      "model": "nli-deberta-v3-base-int8",
+      "support_threshold": 0.1
+    },
+    "nli-small": {
+      "contradict_threshold": 0.95,
+      "mode": "concat",
+      "model": "nli-deberta-v3-small-int8",
+      "support_threshold": 0.05
+    },
+    "nli-xsmall": {
+      "contradict_threshold": 0.95,
+      "mode": "concat",
+      "model": "nli-deberta-v3-xsmall-int8",
+      "support_threshold": 0.05
+    }
+  },
+  "verifier": "nli"
+}

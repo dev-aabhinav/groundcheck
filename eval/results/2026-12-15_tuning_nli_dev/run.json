@@ -1,0 +1,332 @@
+{
+  "command": "uv run python eval/tune_nli.py",
+  "configs": [
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.7521674203195957,
+        "ragtruth": 0.3183011826160236
+      },
+      "mean_macro_f1": 0.5352343014678096,
+      "mode": "concat",
+      "model": "nli-deberta-v3-xsmall",
+      "model_ms_mean": 28.296263790054084,
+      "model_ms_p95": 58.57427699999107,
+      "precision": "fp32",
+      "size": "xsmall",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.7405435421094326,
+        "ragtruth": 0.23792197416601324
+      },
+      "mean_macro_f1": 0.48923275813772293,
+      "mode": "max",
+      "model": "nli-deberta-v3-xsmall",
+      "model_ms_mean": 46.113721866397874,
+      "model_ms_p95": 104.55487249998896,
+      "precision": "fp32",
+      "size": "xsmall",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.7440970984059061,
+        "ragtruth": 0.31724273866105546
+      },
+      "mean_macro_f1": 0.5306699185334808,
+      "mode": "concat",
+      "model": "nli-deberta-v3-xsmall-int8",
+      "model_ms_mean": 29.360990278253663,
+      "model_ms_p95": 58.73185150005611,
+      "precision": "int8",
+      "quantization_loss": 0.0045643829343288145,
+      "size": "xsmall",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.9,
+      "macro_f1": {
+        "fever": 0.7257523829242283,
+        "ragtruth": 0.23763002853723647
+      },
+      "mean_macro_f1": 0.4816912057307324,
+      "mode": "max",
+      "model": "nli-deberta-v3-xsmall-int8",
+      "model_ms_mean": 52.69894160924265,
+      "model_ms_p95": 111.92332849992681,
+      "precision": "int8",
+      "quantization_loss": 0.007541552406990559,
+      "size": "xsmall",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.6,
+      "macro_f1": {
+        "fever": 0.7248988385016748,
+        "ragtruth": 0.3118233048169686
+      },
+      "mean_macro_f1": 0.5183610716593217,
+      "mode": "concat",
+      "model": "nli-deberta-v3-small",
+      "model_ms_mean": 34.43342892415844,
+      "model_ms_p95": 70.69718449997708,
+      "precision": "fp32",
+      "size": "small",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.9,
+      "macro_f1": {
+        "fever": 0.726141172264137,
+        "ragtruth": 0.24641683259062608
+      },
+      "mean_macro_f1": 0.48627900242738153,
+      "mode": "max",
+      "model": "nli-deberta-v3-small",
+      "model_ms_mean": 63.75110964841753,
+      "model_ms_p95": 151.42226499995104,
+      "precision": "fp32",
+      "size": "small",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.6957750012417802,
+        "ragtruth": 0.33719684157884294
+      },
+      "mean_macro_f1": 0.5164859214103116,
+      "mode": "concat",
+      "model": "nli-deberta-v3-small-int8",
+      "model_ms_mean": 35.398704413859356,
+      "model_ms_p95": 70.42512050009009,
+      "precision": "int8",
+      "quantization_loss": 0.0018751502490100824,
+      "size": "small",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.9,
+      "macro_f1": {
+        "fever": 0.6833895525066104,
+        "ragtruth": 0.27190674159508355
+      },
+      "mean_macro_f1": 0.47764814705084696,
+      "mode": "max",
+      "model": "nli-deberta-v3-small-int8",
+      "model_ms_mean": 66.65466060974536,
+      "model_ms_p95": 154.74378999999772,
+      "precision": "int8",
+      "quantization_loss": 0.008630855376534574,
+      "size": "small",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.25,
+      "macro_f1": {
+        "fever": 0.7464988902589774,
+        "ragtruth": 0.34460565798240034
+      },
+      "mean_macro_f1": 0.5455522741206889,
+      "mode": "concat",
+      "model": "nli-deberta-v3-base",
+      "model_ms_mean": 70.1116372832798,
+      "model_ms_p95": 137.6490484998385,
+      "precision": "fp32",
+      "size": "base",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.7490943863963792,
+        "ragtruth": 0.25186144951134676
+      },
+      "mean_macro_f1": 0.500477917953863,
+      "mode": "max",
+      "model": "nli-deberta-v3-base",
+      "model_ms_mean": 120.45189042390662,
+      "model_ms_p95": 287.560934499993,
+      "precision": "fp32",
+      "size": "base",
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.85,
+      "macro_f1": {
+        "fever": 0.7244030054754553,
+        "ragtruth": 0.3528308356057803
+      },
+      "mean_macro_f1": 0.5386169205406178,
+      "mode": "concat",
+      "model": "nli-deberta-v3-base-int8",
+      "model_ms_mean": 68.3280150482134,
+      "model_ms_p95": 132.89797799995995,
+      "precision": "int8",
+      "quantization_loss": 0.006935353580071024,
+      "size": "base",
+      "support_threshold": 0.1
+    },
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.7202010870732808,
+        "ragtruth": 0.2839367362755684
+      },
+      "mean_macro_f1": 0.5020689116744246,
+      "mode": "max",
+      "model": "nli-deberta-v3-base-int8",
+      "model_ms_mean": 129.3418890236078,
+      "model_ms_p95": 292.28235049993145,
+      "precision": "int8",
+      "quantization_loss": -0.0015909937205615954,
+      "size": "base",
+      "support_threshold": 0.05
+    }
+  ],
+  "dataset": "nli_tuning",
+  "date": "2026-12-15",
+  "default": "nli-xsmall",
+  "escalate_below": 0.85,
+  "escalation": [
+    {
+      "escalate_below": 0.5,
+      "nli_accuracy_escalated": 0.696875,
+      "nli_accuracy_kept": 0.6193895870736086,
+      "share_escalated": 0.1607232546459066
+    },
+    {
+      "escalate_below": 0.55,
+      "nli_accuracy_escalated": 0.696165191740413,
+      "nli_accuracy_kept": 0.6186440677966102,
+      "share_escalated": 0.1702661978905073
+    },
+    {
+      "escalate_below": 0.6,
+      "nli_accuracy_escalated": 0.6918767507002801,
+      "nli_accuracy_kept": 0.6187270501835985,
+      "share_escalated": 0.17930688096433953
+    },
+    {
+      "escalate_below": 0.65,
+      "nli_accuracy_escalated": 0.6991869918699187,
+      "nli_accuracy_kept": 0.6165228113440198,
+      "share_escalated": 0.18533400301356104
+    },
+    {
+      "escalate_below": 0.7,
+      "nli_accuracy_escalated": 0.6966580976863753,
+      "nli_accuracy_kept": 0.6161048689138576,
+      "share_escalated": 0.1953792064289302
+    },
+    {
+      "escalate_below": 0.75,
+      "nli_accuracy_escalated": 0.7017114914425427,
+      "nli_accuracy_kept": 0.6137800252844501,
+      "share_escalated": 0.20542440984429935
+    },
+    {
+      "escalate_below": 0.8,
+      "nli_accuracy_escalated": 0.7096774193548387,
+      "nli_accuracy_kept": 0.6101477199743096,
+      "share_escalated": 0.2179809141135108
+    },
+    {
+      "escalate_below": 0.85,
+      "nli_accuracy_escalated": 0.7139784946236559,
+      "nli_accuracy_kept": 0.6068152031454783,
+      "share_escalated": 0.233550979407333
+    },
+    {
+      "escalate_below": 0.9,
+      "nli_accuracy_escalated": 0.7064393939393939,
+      "nli_accuracy_kept": 0.6049213943950786,
+      "share_escalated": 0.26519337016574585
+    },
+    {
+      "escalate_below": 0.95,
+      "nli_accuracy_escalated": 0.721875,
+      "nli_accuracy_kept": 0.5891931902294597,
+      "share_escalated": 0.3214465092918132
+    }
+  ],
+  "git": {
+    "commit": "8a0a4af44512eb7662817b188a65f77da204fcbc",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "kind": "tuning",
+  "manifests": {
+    "fever": {
+      "path": "eval/splits/fever_dev.jsonl",
+      "sha256": "0096d574add2504b66fd414d95c716baddbba52ce801422705184599e5181db7"
+    },
+    "ragtruth": {
+      "path": "eval/splits/ragtruth_dev.jsonl",
+      "sha256": "ac6c9479334eebdbeac7b743d4abab80618adaab156af2752df08df0bedeac50"
+    }
+  },
+  "objective": "mean macro-F1 across FEVER dev and RAGTruth dev",
+  "rules": {
+    "max_escalation": 0.25,
+    "quant_tolerance": 0.01,
+    "speed_tolerance": 0.01,
+    "threshold_grid": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ]
+  },
+  "selection": {
+    "ranker": "bm25-rerank",
+    "top_k": 5
+  },
+  "split": "dev",
+  "variants": {
+    "nli-base": {
+      "contradict_threshold": 0.85,
+      "mode": "concat",
+      "model": "nli-deberta-v3-base-int8",
+      "support_threshold": 0.1
+    },
+    "nli-small": {
+      "contradict_threshold": 0.95,
+      "mode": "concat",
+      "model": "nli-deberta-v3-small-int8",
+      "support_threshold": 0.05
+    },
+    "nli-xsmall": {
+      "contradict_threshold": 0.95,
+      "mode": "concat",
+      "model": "nli-deberta-v3-xsmall-int8",
+      "support_threshold": 0.05
+    }
+  },
+  "verifier": "nli"
+}
