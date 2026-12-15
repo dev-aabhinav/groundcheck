@@ -13,11 +13,11 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M3 (retrieval). Retrieval is measured and its default chosen (BM25 + cross-encoder re-rank). Verification is measured for trivial baselines only; the real verifiers arrive in M4. The LLM claim extractor is built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
+> **Status:** milestone M4 (verifiers). The NLI verifier is measured and is the default: strong on FEVER-style claims, no better than the word-overlap baseline on real AI answers (RAGTruth). The LLM judge and cascade are built but not measured yet (no paid API calls approved). The LLM claim extractor is built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
 
 ## Results
 
-Test-split results so far are **baselines only**: the floor that later methods must beat. Values are shown with 95% bootstrap confidence intervals and are generated from `eval/results/*/run.json` by `eval/results_table.py`. Methodology, datasets, licences and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
+Verification results on the test split, with the two baselines as the floor. Values are shown with 95% bootstrap confidence intervals and are generated from `eval/results/*/run.json` by `eval/results_table.py`. Methodology, datasets, licences and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 | Dataset | Split | Verifier | n | Macro-F1 | Flag precision | Flag recall | Accuracy | ECE | Latency/claim (mean) | Cost/1k claims | Run |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -25,8 +25,14 @@ Test-split results so far are **baselines only**: the floor that later methods m
 | fever | test | word_overlap | 2000 | 0.332 [0.316, 0.350] | 0.908 [0.878, 0.934] | 0.259 [0.235, 0.282] | 0.432 [0.410, 0.455] | 0.289 [0.268, 0.309] | 0.01 ms | $0.00 | [2026-12-13_fever_test_word_overlap](eval/results/2026-12-13_fever_test_word_overlap/summary.md) |
 | ragtruth | test | majority | 2976 | 0.318 [0.316, 0.320] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.914 [0.900, 0.926] | 0.086 [0.074, 0.100] | 0.00 ms | $0.00 | [2026-12-13_ragtruth_test_majority](eval/results/2026-12-13_ragtruth_test_majority/summary.md) |
 | ragtruth | test | word_overlap | 2976 | 0.333 [0.318, 0.348] | 0.156 [0.130, 0.185] | 0.514 [0.448, 0.580] | 0.703 [0.676, 0.729] | 0.111 [0.088, 0.134] | 0.08 ms | $0.00 | [2026-12-13_ragtruth_test_word_overlap](eval/results/2026-12-13_ragtruth_test_word_overlap/summary.md) |
+| fever | test | nli-base | 2000 | 0.697 [0.676, 0.717] | 0.957 [0.945, 0.968] | 0.824 [0.803, 0.844] | 0.713 [0.693, 0.733] | 0.241 [0.222, 0.262] | 49.11 ms | $0.00 | [2026-12-15_fever_test_nli-base](eval/results/2026-12-15_fever_test_nli-base/summary.md) |
+| fever | test | nli-small | 2000 | 0.684 [0.664, 0.706] | 0.962 [0.950, 0.973] | 0.838 [0.818, 0.859] | 0.703 [0.684, 0.725] | 0.247 [0.228, 0.268] | 23.51 ms | $0.00 | [2026-12-15_fever_test_nli-small](eval/results/2026-12-15_fever_test_nli-small/summary.md) |
+| fever | test | nli-xsmall | 2000 | 0.746 [0.725, 0.764] | 0.962 [0.951, 0.972] | 0.873 [0.856, 0.893] | 0.753 [0.734, 0.773] | 0.195 [0.177, 0.214] | 23.14 ms | $0.00 | [2026-12-15_fever_test_nli-xsmall](eval/results/2026-12-15_fever_test_nli-xsmall/summary.md) |
+| ragtruth | test | nli-base | 2976 | 0.335 [0.317, 0.352] | 0.155 [0.128, 0.180] | 0.603 [0.537, 0.668] | 0.660 [0.637, 0.681] | 0.339 [0.318, 0.360] | 237.22 ms | $0.00 | [2026-12-15_ragtruth_test_nli-base](eval/results/2026-12-15_ragtruth_test_nli-base/summary.md) |
+| ragtruth | test | nli-small | 2976 | 0.313 [0.296, 0.333] | 0.145 [0.124, 0.168] | 0.755 [0.696, 0.811] | 0.568 [0.547, 0.590] | 0.479 [0.460, 0.500] | 192.24 ms | $0.00 | [2026-12-15_ragtruth_test_nli-small](eval/results/2026-12-15_ragtruth_test_nli-small/summary.md) |
+| ragtruth | test | nli-xsmall | 2976 | 0.321 [0.299, 0.347] | 0.144 [0.123, 0.166] | 0.798 [0.747, 0.849] | 0.546 [0.523, 0.568] | 0.527 [0.506, 0.550] | 184.31 ms | $0.00 | [2026-12-15_ragtruth_test_nli-xsmall](eval/results/2026-12-15_ragtruth_test_nli-xsmall/summary.md) |
 
-"Flag" treats *contradicted* or *not enough info* as the positive class. On RAGTruth, always answering "supported" gets 0.914 accuracy but catches no problems, which is why macro-F1 and flag recall are the headline metrics. Hardware: Intel Xeon @ 2.30GHz, 4 logical CPUs.
+The default verifier is `nli-xsmall` ([ADR 0027](docs/adr/0027-default-verifier-and-cascade.md)): DeBERTa-v3 xsmall NLI, int8, reading the top 5 evidence sentences together. It more than doubles macro-F1 on FEVER but does not beat word overlap on RAGTruth, where it flags 45% of correct sentences. "Flag" treats *contradicted* or *not enough info* as the positive class. On RAGTruth, always answering "supported" gets 0.914 accuracy but catches no problems, which is why macro-F1 and flag recall are the headline metrics. Hardware: Intel Xeon @ 2.30GHz, 4 logical CPUs.
 
 **Claim extraction** (hand-labelled set of 18 answers, test split; see [docs/EVALUATION.md](docs/EVALUATION.md#claim-extraction-m2) and [ADR 0023](docs/adr/0023-claim-extraction-evaluation.md)):
 
@@ -60,7 +66,7 @@ flowchart LR
     S[Sources] --> P[Passages]
     B --> R[Evidence retrieval]
     P --> R
-    R --> V[Verifier: NLI, then LLM judge if unsure]
+    R --> V["Verifier: NLI<br/>(LLM judge if unsure, opt-in)"]
     V --> C[Citation check]
     S --> K[Source credibility]
     C --> O[Report]
@@ -90,6 +96,7 @@ Evaluation (downloads ~130 MB of pinned, checksum-verified data into `data/raw/`
 ```bash
 uv run python eval/prepare_data.py                                    # download + verify data
 uv run python eval/run_eval.py --dataset fever --split dev --verifier word_overlap
+uv run python eval/run_eval.py --dataset fever --split dev --verifier nli   # downloads ~180 MB of pinned models once
 uv run python eval/results_table.py                                   # table of all recorded runs
 ```
 

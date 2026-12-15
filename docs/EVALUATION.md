@@ -104,7 +104,7 @@ Metric code is checked against scikit-learn in `tests/test_metrics.py`.
 
 ## Results
 
-Hardware for all runs below: Intel Xeon @ 2.30GHz, 4 logical CPUs, Python 3.12 (recorded in each `run.json`). Latency for these baselines is shown only for completeness; they do almost no work.
+Hardware for all runs below: Intel Xeon @ 2.30GHz, 4 logical CPUs, Python 3.12 (recorded in each `run.json`). Baseline latency is shown only for completeness; they do almost no work. NLI latency includes evidence selection (on RAGTruth most of it is the re-ranker) and was measured with models already downloaded.
 
 ### Test
 
@@ -114,6 +114,12 @@ Hardware for all runs below: Intel Xeon @ 2.30GHz, 4 logical CPUs, Python 3.12 (
 | fever | test | word_overlap | 2000 | 0.332 [0.316, 0.350] | 0.908 [0.878, 0.934] | 0.259 [0.235, 0.282] | 0.432 [0.410, 0.455] | 0.289 [0.268, 0.309] | 0.01 ms | $0.00 | [2026-12-13_fever_test_word_overlap](../eval/results/2026-12-13_fever_test_word_overlap/summary.md) |
 | ragtruth | test | majority | 2976 | 0.318 [0.316, 0.320] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.914 [0.900, 0.926] | 0.086 [0.074, 0.100] | 0.00 ms | $0.00 | [2026-12-13_ragtruth_test_majority](../eval/results/2026-12-13_ragtruth_test_majority/summary.md) |
 | ragtruth | test | word_overlap | 2976 | 0.333 [0.318, 0.348] | 0.156 [0.130, 0.185] | 0.514 [0.448, 0.580] | 0.703 [0.676, 0.729] | 0.111 [0.088, 0.134] | 0.08 ms | $0.00 | [2026-12-13_ragtruth_test_word_overlap](../eval/results/2026-12-13_ragtruth_test_word_overlap/summary.md) |
+| fever | test | nli-base | 2000 | 0.697 [0.676, 0.717] | 0.957 [0.945, 0.968] | 0.824 [0.803, 0.844] | 0.713 [0.693, 0.733] | 0.241 [0.222, 0.262] | 49.11 ms | $0.00 | [2026-12-15_fever_test_nli-base](../eval/results/2026-12-15_fever_test_nli-base/summary.md) |
+| fever | test | nli-small | 2000 | 0.684 [0.664, 0.706] | 0.962 [0.950, 0.973] | 0.838 [0.818, 0.859] | 0.703 [0.684, 0.725] | 0.247 [0.228, 0.268] | 23.51 ms | $0.00 | [2026-12-15_fever_test_nli-small](../eval/results/2026-12-15_fever_test_nli-small/summary.md) |
+| fever | test | nli-xsmall | 2000 | 0.746 [0.725, 0.764] | 0.962 [0.951, 0.972] | 0.873 [0.856, 0.893] | 0.753 [0.734, 0.773] | 0.195 [0.177, 0.214] | 23.14 ms | $0.00 | [2026-12-15_fever_test_nli-xsmall](../eval/results/2026-12-15_fever_test_nli-xsmall/summary.md) |
+| ragtruth | test | nli-base | 2976 | 0.335 [0.317, 0.352] | 0.155 [0.128, 0.180] | 0.603 [0.537, 0.668] | 0.660 [0.637, 0.681] | 0.339 [0.318, 0.360] | 237.22 ms | $0.00 | [2026-12-15_ragtruth_test_nli-base](../eval/results/2026-12-15_ragtruth_test_nli-base/summary.md) |
+| ragtruth | test | nli-small | 2976 | 0.313 [0.296, 0.333] | 0.145 [0.124, 0.168] | 0.755 [0.696, 0.811] | 0.568 [0.547, 0.590] | 0.479 [0.460, 0.500] | 192.24 ms | $0.00 | [2026-12-15_ragtruth_test_nli-small](../eval/results/2026-12-15_ragtruth_test_nli-small/summary.md) |
+| ragtruth | test | nli-xsmall | 2976 | 0.321 [0.299, 0.347] | 0.144 [0.123, 0.166] | 0.798 [0.747, 0.849] | 0.546 [0.523, 0.568] | 0.527 [0.506, 0.550] | 184.31 ms | $0.00 | [2026-12-15_ragtruth_test_nli-xsmall](../eval/results/2026-12-15_ragtruth_test_nli-xsmall/summary.md) |
 
 ### Dev
 
@@ -123,8 +129,14 @@ Hardware for all runs below: Intel Xeon @ 2.30GHz, 4 logical CPUs, Python 3.12 (
 | fever | dev | word_overlap | 1000 | 0.349 [0.326, 0.370] | 0.918 [0.873, 0.954] | 0.269 [0.239, 0.303] | 0.447 [0.417, 0.477] | 0.280 [0.251, 0.308] | 0.02 ms | $0.00 | [2026-12-13_fever_dev_word_overlap](../eval/results/2026-12-13_fever_dev_word_overlap/summary.md) |
 | ragtruth | dev | majority | 991 | 0.311 [0.306, 0.316] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.877 [0.848, 0.904] | 0.123 [0.096, 0.152] | 0.00 ms | $0.00 | [2026-12-13_ragtruth_dev_majority](../eval/results/2026-12-13_ragtruth_dev_majority/summary.md) |
 | ragtruth | dev | word_overlap | 991 | 0.355 [0.330, 0.381] | 0.244 [0.195, 0.297] | 0.598 [0.497, 0.692] | 0.693 [0.643, 0.740] | 0.126 [0.087, 0.169] | 0.08 ms | $0.00 | [2026-12-13_ragtruth_dev_word_overlap](../eval/results/2026-12-13_ragtruth_dev_word_overlap/summary.md) |
+| fever | dev | nli-base | 1000 | 0.724 [0.698, 0.753] | 0.964 [0.948, 0.978] | 0.835 [0.805, 0.863] | 0.741 [0.714, 0.768] | 0.230 [0.206, 0.256] | 48.98 ms | $0.00 | [2026-12-15_fever_dev_nli-base](../eval/results/2026-12-15_fever_dev_nli-base/summary.md) |
+| fever | dev | nli-small | 1000 | 0.696 [0.666, 0.721] | 0.961 [0.944, 0.976] | 0.860 [0.835, 0.886] | 0.713 [0.683, 0.740] | 0.246 [0.222, 0.276] | 22.78 ms | $0.00 | [2026-12-15_fever_dev_nli-small](../eval/results/2026-12-15_fever_dev_nli-small/summary.md) |
+| fever | dev | nli-xsmall | 1000 | 0.744 [0.717, 0.771] | 0.964 [0.949, 0.978] | 0.889 [0.865, 0.914] | 0.754 [0.727, 0.781] | 0.199 [0.177, 0.229] | 22.37 ms | $0.00 | [2026-12-15_fever_dev_nli-xsmall](../eval/results/2026-12-15_fever_dev_nli-xsmall/summary.md) |
+| ragtruth | dev | nli-base | 991 | 0.353 [0.323, 0.382] | 0.215 [0.169, 0.263] | 0.664 [0.582, 0.739] | 0.627 [0.582, 0.671] | 0.387 [0.344, 0.430] | 234.02 ms | $0.00 | [2026-12-15_ragtruth_dev_nli-base](../eval/results/2026-12-15_ragtruth_dev_nli-base/summary.md) |
+| ragtruth | dev | nli-small | 991 | 0.337 [0.305, 0.372] | 0.214 [0.171, 0.261] | 0.836 [0.779, 0.887] | 0.557 [0.516, 0.595] | 0.499 [0.463, 0.537] | 192.58 ms | $0.00 | [2026-12-15_ragtruth_dev_nli-small](../eval/results/2026-12-15_ragtruth_dev_nli-small/summary.md) |
+| ragtruth | dev | nli-xsmall | 991 | 0.317 [0.283, 0.354] | 0.185 [0.146, 0.225] | 0.787 [0.705, 0.862] | 0.509 [0.471, 0.544] | 0.548 [0.516, 0.582] | 180.35 ms | $0.00 | [2026-12-15_ragtruth_dev_nli-xsmall](../eval/results/2026-12-15_ragtruth_dev_nli-xsmall/summary.md) |
 
-The word-overlap threshold (0.45) was chosen on the two dev splits (best mean macro-F1 over thresholds 0.05–0.95); the grid is in `eval/configs/word_overlap.json`.
+NLI settings were chosen on the two dev splits by `eval/tune_nli.py` ([ADR 0027](adr/0027-default-verifier-and-cascade.md)); each variant was then run once on test. The word-overlap threshold (0.45) was chosen on the two dev splits (best mean macro-F1 over thresholds 0.05–0.95); the grid is in `eval/configs/word_overlap.json`.
 
 ### What the baselines show
 
@@ -133,6 +145,27 @@ The word-overlap threshold (0.45) was chosen on the two dev splits (best mean ma
 - **Word overlap cannot detect contradictions:** `contradicted` F1 is 0.000 everywhere, by construction.
 - **Flag precision and recall swing with the base rate.** On FEVER (two thirds of claims need a flag) word overlap's flags are mostly right but it misses most problems; on RAGTruth (under 10% need a flag) most of its flags are false alarms.
 - These baselines set the floor for M2–M4: test macro-F1 0.332 on FEVER and 0.333 on RAGTruth.
+
+### What the NLI verifier shows (M4)
+
+Method, model choice and evidence: [ADR 0027](adr/0027-default-verifier-and-cascade.md). Each claim's evidence is cut into sentences and the top 5 (by `bm25-rerank`) are joined into one premise for the NLI model.
+
+```mermaid
+flowchart LR
+    D["dev splits<br/>FEVER 1,000 · RAGTruth 991"] --> T["tune_nli.py<br/>12 configs × 361 threshold pairs<br/>rule fixed in advance"]
+    T --> C["eval/configs/nli.json<br/>nli-xsmall · nli-small · nli-base"]
+    C --> R1["run_eval.py on dev<br/>(reproduces tuning numbers)"]
+    C --> R2["run_eval.py on test<br/>once per variant"]
+```
+
+- **FEVER: macro-F1 0.746 [0.725, 0.764] on test**, up from 0.332 for word overlap, and contradictions are now found (contradicted F1 0.744). Flag precision is 0.962: a flagged FEVER claim almost always deserved it.
+- **RAGTruth: 0.321 [0.299, 0.347] on test, not better than word overlap (0.333 [0.318, 0.348]).** NLI catches more problems (flag recall 0.798 vs 0.514) but raises far more false alarms: 1,221 of 2,719 supported sentences are flagged, so flag precision is 0.144. The model rarely gives high entailment to correct answer sentences (median P(entailment) 0.059 for supported RAGTruth dev sentences), which drives the support threshold to the bottom of the grid (0.05).
+- **Calibration is poor on RAGTruth** (ECE 0.527), so "confidence" must not be shown to users as a probability yet.
+- **Bigger is not clearly better.** On test, `nli-base` has the best RAGTruth score (0.335) but a lower FEVER score (0.697) than `nli-xsmall`; the intervals overlap on RAGTruth. Quantization to int8 cost at most 0.009 mean macro-F1 on dev.
+- **Dev and test agree** for every variant within their intervals; the dev runs reproduce the tuning script's numbers exactly (e.g. FEVER dev 0.744, RAGTruth dev 0.317 for `nli-xsmall`).
+- **Where RAGTruth goes wrong (dev, first look; full analysis in M8):** data-to-text answers written from JSON business data are hardest. Only 38% of their supported sentences reach P(entailment) ≥ 0.05, against 58% for QA and 62% for summaries.
+
+**Cascade.** On dev, escalating claims with NLI confidence below 0.85 would send 23.4% of claims to the LLM judge. But NLI is *more* accurate on those claims (0.714) than on the ones it keeps (0.607), so this confidence does not single out NLI's errors. The LLM judge and the cascade are **not measured yet** (paid calls need approval, ADR 0013) and are off by default.
 
 ## Error analysis (baselines, dev split)
 
@@ -276,5 +309,6 @@ Limitations of this benchmark:
 - **Possible pre-training exposure:** large models may have seen FEVER or RAGTruth during pre-training; we cannot rule this out and note it with LLM-judge results.
 - **Claim extraction gold set is tiny and single-annotator:** 18 answers, labelled by one person, no agreement figure. Its definition of a claim matches the LLM prompt by design.
 - **Retrieval benchmark favours keyword search:** FEVER claims reuse their evidence's words and the distractor pages are random (see Retrieval above).
+- **NLI thresholds were tuned on small dev sets** (58 contradicted and 64 not-enough-info RAGTruth dev sentences); they sit at the edges of the grid, a sign that the model's probabilities do not fit these data well.
 - **English only.**
 - **Latency** is measured on one shared cloud CPU; other hardware will differ.

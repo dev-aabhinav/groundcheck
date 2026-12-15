@@ -5,8 +5,9 @@ Full methodology and results: [docs/EVALUATION.md](../docs/EVALUATION.md).
 | Path | What |
 |---|---|
 | `prepare_data.py` | Download pinned raw data (checksum-verified) into `data/raw/`; build missing split manifests |
-| `run_eval.py` | Evaluate one verifier on one split; writes `results/<date>_<dataset>_<split>_<verifier>/` |
+| `run_eval.py` | Evaluate one verifier (built by `groundcheck/verifiers/factory.py`) on one split; writes `results/<date>_<dataset>_<split>_<verifier>/` |
 | `tune_word_overlap.py` | Choose the baseline's threshold on the dev splits only |
+| `tune_nli.py` | Choose the NLI model, precision, reading mode, thresholds and cascade threshold on dev by a fixed rule; writes `configs/nli.json` and a `results/<date>_tuning_nli_dev/` folder |
 | `show_errors.py` | Print misclassified examples from a (dev) run for error analysis |
 | `sample_extraction.py` | Draw the 18 answers for the extraction gold set; `--check` confirms `extraction/gold.jsonl` still matches |
 | `run_extraction_eval.py` | Score a claim extractor on the gold set; writes `results/<date>_extraction_<split>_<extractor>/` |

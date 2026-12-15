@@ -15,7 +15,7 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0009](0009-bm25s-for-keyword-search.md) | BM25 keyword search with bm25s | accepted |
 | [0010](0010-sentence-transformers-embeddings.md) | Open sentence-transformers model for embeddings | accepted; runs on ONNX Runtime (0025); bge-small-en-v1.5 chosen (0026) |
 | [0011](0011-cross-encoder-reranking.md) | Open cross-encoder for re-ranking | accepted; kept after M3 measured a significant gain (0026) |
-| [0012](0012-nli-verifier-deberta-onnx.md) | Open DeBERTa-v3 NLI model, exported to ONNX and quantized, as the first verifier | accepted (exact checkpoint chosen in M4) |
+| [0012](0012-nli-verifier-deberta-onnx.md) | Open DeBERTa-v3 NLI model, exported to ONNX and quantized, as the first verifier | accepted; xsmall int8 chosen (0027) |
 | [0013](0013-llm-judge-provider.md) | Hosted LLM for the judge and claim extractor | proposed (needs the owner's approval before any paid call) |
 | [0014](0014-in-memory-vector-search.md) | In-memory exact vector search with NumPy instead of FAISS | accepted (changes the default in the original plan) |
 | [0015](0015-redis-for-caching.md) | Redis for caching verifier results | accepted |
@@ -30,3 +30,4 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0024](0024-retrieval-benchmark.md) | Evaluate retrieval on FEVER claims against their gold pages plus distractor pages | accepted |
 | [0025](0025-onnx-runtime-instead-of-pytorch.md) | Run embedding and cross-encoder models with ONNX Runtime, not PyTorch | accepted |
 | [0026](0026-default-retrieval-configuration.md) | Default retrieval is BM25 with cross-encoder re-ranking, top 5 passages per claim | accepted |
+| [0027](0027-default-verifier-and-cascade.md) | Default verifier is DeBERTa-v3 xsmall NLI (int8, passages read together); the LLM cascade stays off until measured | accepted |

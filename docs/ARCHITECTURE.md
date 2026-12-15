@@ -70,7 +70,7 @@ flowchart TD
 | Claim extraction | answer text | `Claim` list with `source_span` | LLM, rule-based fallback ([0008](adr/0008-claim-extraction.md)) |
 | Chunking | `Source` | `Passage` list with spans | one sentence per passage, title used for searching ([0024](adr/0024-retrieval-benchmark.md)) |
 | Retrieval | claim, passages | top-5 passages | BM25 top 20 → cross-encoder re-rank; hybrid with embeddings available ([0026](adr/0026-default-retrieval-configuration.md), [0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
-| Verification | claim, top-k passages | `Verdict` (`VerifierResult` inside the library) | NLI → LLM cascade ([0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
+| Verification | claim, top-5 passages | `Verdict` (`VerifierResult` inside the library) | NLI (DeBERTa-v3 xsmall int8, passages read together); LLM judge cascade only with key + approval ([0027](adr/0027-default-verifier-and-cascade.md), [0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
 | Citation check | claims, verdicts, citations | citation precision/recall | M5 |
 | Credibility | source | score + reasons | M5 |
 
@@ -140,7 +140,7 @@ Library code lives in `groundcheck/evaluation/` (importable, typed, unit-tested)
 | `groundcheck/evaluation/bootstrap.py` | Group bootstrap confidence intervals |
 | `groundcheck/evaluation/runner.py` | Times each `verify` call, computes metrics, writes the run folder |
 | `groundcheck/verifiers/base.py` | `Verifier` protocol and `VerifierResult` (shared by every verifier) |
-| `groundcheck/verifiers/{majority,word_overlap}.py` | Baselines |
+| `groundcheck/verifiers/{majority,word_overlap}.py` | Baselines (real verifiers: see Verification (M4)) |
 | `groundcheck/text.py` | Rule-based sentence splitter and tokenizer |
 
 Diagrams of the data flow and of an eval run are in [EVALUATION.md](EVALUATION.md).
@@ -202,6 +202,34 @@ flowchart LR
 | `groundcheck/evaluation/retrieval.py` | hit@k, evidence recall@k, MRR@10, latency per request |
 
 All claims of one answer are ranked in one call, so the BM25 index and passage embeddings are built once per request. **Default (ADR 0026): BM25 picks 20 candidates per claim, the cross-encoder re-orders them, and the top 5 go to the verifier.** Hybrid + re-rank was tied with it on dev and test hit@5 but about 4.5× slower; it stays available through `groundcheck/retrieval/factory.py`.
+
+## Verification (M4)
+
+Each claim is checked against the passages the evidence selector picks for it. Verifiers share one interface (`Verifier.verify(claim, evidence) -> VerifierResult`), so the evaluation harness, the cascade and the API treat them alike.
+
+```mermaid
+flowchart LR
+    C[claim] --> S["EvidenceSelector<br/>sentence passages → top 5<br/>(bm25-rerank, ADR 0026)"]
+    E[evidence texts] --> S
+    S --> N["NLI verifier<br/>DeBERTa-v3 xsmall int8, ONNX<br/>passages joined, 1 call"]
+    N --> D{"P(entail) ≥ 0.05?<br/>P(contra) ≥ 0.95?"}
+    D --> V[verdict + confidence + quote]
+    N -. "cascade, only with key + approval<br/>confidence < 0.85" .-> J["LLM judge<br/>passage number + reason"]
+    J -. "failure / budget spent" .-> V
+    J -.-> V
+```
+
+| Module | Responsibility |
+|---|---|
+| `groundcheck/verifiers/evidence.py` | Chunk evidence into sentences; keep the top 5 for the claim (no ranking when there are ≤ 5); remember which evidence text each came from |
+| `groundcheck/retrieval/models.py` | `NLIModel`: pinned DeBERTa-v3 NLI ONNX exports (fp32 and int8), softmax probabilities per class |
+| `groundcheck/verifiers/nli.py` | Scores (concat or max mode) and the two-threshold decision rule |
+| `groundcheck/verifiers/llm_judge.py` | Prompt, JSON schema, validation; quote taken from our passage, not the model |
+| `groundcheck/verifiers/cascade.py` | NLI first; LLM judge below a confidence threshold; NLI verdict kept if the judge fails |
+| `groundcheck/llm/budget.py` | Spending cap around any LLM client; refusals are ordinary `LLMError`s, so callers fall back |
+| `groundcheck/verifiers/factory.py` | Names → verifiers with the dev-tuned settings; checked against `eval/configs/` by a test |
+
+**Default (ADR 0027):** NLI alone (`nli-xsmall`). The cascade is built and tested but is used only when an API key is set and demo mode is off, which needs the owner's approval (ADR 0013).
 
 ## Life of a check request *(planned, M6)*
 
