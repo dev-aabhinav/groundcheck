@@ -3,13 +3,15 @@
 We use the official ONNX exports published in each model's Hugging Face repo,
 pinned to a commit, and run them with `onnxruntime` and the `tokenizers`
 library. This avoids PyTorch entirely: a much smaller install and Docker image,
-and the same runtime the NLI verifier will use in M4.
+and the same runtime the NLI verifier uses (M4, ADR 0012).
 
-Two kinds of model:
+Three kinds of model:
 - an *encoder* (bi-encoder) turns one text into one vector; similar meanings
   give vectors pointing the same way;
 - a *cross-encoder* reads a (query, passage) pair together and outputs one
   relevance score. More accurate, but it must run once per pair.
+- a *pair classifier* (the NLI model) also reads a pair together, but outputs
+  one score per class (entailment / contradiction / neutral).
 """
 
 from collections.abc import Sequence
@@ -35,6 +37,21 @@ class ModelSpec:
     pooling: Literal["cls", "mean", "none"]  # "none": cross-encoder, one logit per pair
     query_prefix: str = ""  # some encoders expect an instruction before queries
     onnx_file: str = "onnx/model.onnx"
+    # Pair classifiers only: the class of each output column, in order, as the
+    # model's config.json (id2label) defines it.
+    labels: tuple[str, ...] = ()
+
+
+# NLI models (ADR 0012). Trained on SNLI and MultiNLI only, so neither FEVER nor
+# RAGTruth was in their training data. "-int8" is the maintainers' dynamically
+# quantized export (uint8 weights, AVX2 settings, which run on any x86-64 CPU
+# from the last decade); the plain name is the full-precision (fp32) export.
+_NLI_REVISIONS = {
+    "xsmall": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+    "small": "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "base": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+}
+NLI_LABELS = ("contradiction", "entailment", "neutral")
 
 
 # Licences checked on the model cards when these were downloaded (2026-12-13).
@@ -72,6 +89,19 @@ MODELS: dict[str, ModelSpec] = {
 }
 
 
+for _size, _revision in _NLI_REVISIONS.items():
+    for _suffix, _file in (("", "onnx/model.onnx"), ("-int8", "onnx/model_quint8_avx2.onnx")):
+        MODELS[f"nli-deberta-v3-{_size}{_suffix}"] = ModelSpec(
+            f"cross-encoder/nli-deberta-v3-{_size}",
+            _revision,
+            "Apache-2.0",
+            max_length=512,
+            pooling="none",
+            onnx_file=_file,
+            labels=NLI_LABELS,
+        )
+
+
 class TextEncoder(Protocol):
     """Anything that embeds texts; tests use a tiny fake instead of a real model."""
 
@@ -86,6 +116,15 @@ class PairScorer(Protocol):
     spec: ModelSpec
 
     def score(self, pairs: Sequence[tuple[str, str]]) -> FloatArray: ...
+
+
+class PairClassifier(Protocol):
+    name: str
+    spec: ModelSpec
+
+    def probabilities(self, pairs: Sequence[tuple[str, str]]) -> FloatArray:
+        """One row per pair, one column per entry of spec.labels; rows sum to 1."""
+        ...
 
 
 class OnnxModel:
@@ -109,12 +148,16 @@ class OnnxModel:
             files[self.spec.onnx_file], options, providers=["CPUExecutionProvider"]
         )
         self.batch_size = batch_size
+        # DeBERTa-v3 exports take no token_type_ids; BERT-style ones do. Feed
+        # only what the graph declares.
+        self.input_names = {i.name for i in self.session.get_inputs()}
 
     def _run(self, encodings: list[Encoding]) -> tuple[FloatArray, NDArray[np.int64]]:
         ids = np.array([e.ids for e in encodings], dtype=np.int64)
         mask = np.array([e.attention_mask for e in encodings], dtype=np.int64)
         types = np.array([e.type_ids for e in encodings], dtype=np.int64)
         feeds = {"input_ids": ids, "attention_mask": mask, "token_type_ids": types}
+        feeds = {name: value for name, value in feeds.items() if name in self.input_names}
         output = self.session.run(None, feeds)[0]
         return np.asarray(output, dtype=np.float32), mask
 
@@ -160,3 +203,29 @@ class CrossEncoder(OnnxModel):
             logits, _mask = self._run(encodings)
             scores[batch] = logits[:, 0]
         return scores
+
+
+class NLIModel(OnnxModel):
+    """Pair classifier: (premise, hypothesis) -> class probabilities.
+
+    The premise (evidence) comes first and the hypothesis (claim) second, the
+    order the model was trained with. If a pair is longer than max_length,
+    the tokenizer cuts tokens from the longer text, normally the evidence, so
+    the claim is kept whole.
+    """
+
+    def probabilities(self, pairs: Sequence[tuple[str, str]]) -> FloatArray:
+        if not self.spec.labels:
+            raise ValueError(f"{self.name} is not a pair classifier")
+        probs = np.zeros((len(pairs), len(self.spec.labels)), dtype=np.float32)
+        for batch in self._batches(len(pairs), [len(a) + len(b) for a, b in pairs]):
+            logits, _mask = self._run(self.tokenizer.encode_batch([pairs[i] for i in batch]))
+            probs[batch] = softmax(logits)
+        return probs
+
+
+def softmax(logits: FloatArray) -> FloatArray:
+    """Logits -> probabilities per row. Subtracting the row maximum first keeps
+    exp() from overflowing and does not change the result."""
+    shifted = np.exp(logits - logits.max(axis=1, keepdims=True))
+    return np.asarray(shifted / shifted.sum(axis=1, keepdims=True), dtype=np.float32)
