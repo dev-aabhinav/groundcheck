@@ -1,0 +1,237 @@
+{
+  "command": "uv run python eval/run_eval.py --dataset fever --split test --verifier nli-small --confirm-test",
+  "dataset": "fever",
+  "date": "2026-12-15T10:21:07Z",
+  "git": {
+    "commit": "5801959c91de9e952047bc4198723ba97d7659a3",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/fever_test.jsonl",
+    "sha256": "bd5165f302f5ff54a5aa3095298407bc2190faa6628a797ab452ce078c7d6bf6"
+  },
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.725,
+      "ci_low": 0.6845,
+      "value": 0.703
+    },
+    "bootstrap": {
+      "confidence": 0.95,
+      "resamples": 1000,
+      "seed": 0,
+      "unit": "group"
+    },
+    "confusion_matrix": {
+      "labels": [
+        "supported",
+        "contradicted",
+        "not_enough_info"
+      ],
+      "rows_gold_columns_pred": [
+        [
+          623,
+          20,
+          24
+        ],
+        [
+          88,
+          513,
+          64
+        ],
+        [
+          128,
+          270,
+          270
+        ]
+      ]
+    },
+    "cost_usd_per_1000_claims": 0.0,
+    "ece": {
+      "ci_high": 0.26825732003539776,
+      "ci_low": 0.22771659250104023,
+      "value": 0.24725586299020505
+    },
+    "flag_not_supported": {
+      "f1": {
+        "ci_high": 0.9093079716802956,
+        "ci_low": 0.8827787862320545,
+        "value": 0.8957497995188453
+      },
+      "precision": {
+        "ci_high": 0.9729327843051409,
+        "ci_low": 0.9502182469029368,
+        "value": 0.9621016365202412
+      },
+      "recall": {
+        "ci_high": 0.8590538526509599,
+        "ci_low": 0.817975794929025,
+        "value": 0.8379594898724682
+      }
+    },
+    "latency_ms_per_claim": {
+      "mean": 23.50935597300031,
+      "p50": 21.40795350010194,
+      "p95": 36.53775814984783
+    },
+    "macro_f1": {
+      "ci_high": 0.7056054898701499,
+      "ci_low": 0.6640254581311872,
+      "value": 0.6841943696444522
+    },
+    "n_examples": 2000,
+    "n_groups": 2000,
+    "per_class": {
+      "contradicted": {
+        "f1": {
+          "ci_high": 0.7279029063113593,
+          "ci_low": 0.6721412530267609,
+          "value": 0.6989100817438691
+        },
+        "precision": {
+          "ci_high": 0.6732562538000857,
+          "ci_low": 0.6057082283388253,
+          "value": 0.638854296388543
+        },
+        "recall": {
+          "ci_high": 0.8039844218765393,
+          "ci_low": 0.7395332510974858,
+          "value": 0.7714285714285715
+        },
+        "support": 665
+      },
+      "not_enough_info": {
+        "f1": {
+          "ci_high": 0.5632791165370317,
+          "ci_low": 0.48746595571082174,
+          "value": 0.5263157894736842
+        },
+        "precision": {
+          "ci_high": 0.7980116351771868,
+          "ci_low": 0.704867668068736,
+          "value": 0.7541899441340782
+        },
+        "recall": {
+          "ci_high": 0.4416019906687403,
+          "ci_low": 0.36606692967884824,
+          "value": 0.4041916167664671
+        },
+        "support": 668
+      },
+      "supported": {
+        "f1": {
+          "ci_high": 0.8491735326688814,
+          "ci_low": 0.8058887638027259,
+          "value": 0.8273572377158035
+        },
+        "precision": {
+          "ci_high": 0.7737265995286808,
+          "ci_low": 0.7131098517530787,
+          "value": 0.7425506555423123
+        },
+        "recall": {
+          "ci_high": 0.9528579027355623,
+          "ci_low": 0.9143203980831055,
+          "value": 0.9340329835082459
+        },
+        "support": 667
+      }
+    },
+    "reliability_bins": [
+      {
+        "accuracy": 0.44155844155844154,
+        "count": 77,
+        "lower": 0.0,
+        "mean_confidence": 0.07181367423240241,
+        "upper": 0.1
+      },
+      {
+        "accuracy": 0.3055555555555556,
+        "count": 36,
+        "lower": 0.1,
+        "mean_confidence": 0.1404068014687962,
+        "upper": 0.2
+      },
+      {
+        "accuracy": 0.56,
+        "count": 25,
+        "lower": 0.2,
+        "mean_confidence": 0.25329187273979187,
+        "upper": 0.3
+      },
+      {
+        "accuracy": 0.42105263157894735,
+        "count": 19,
+        "lower": 0.3,
+        "mean_confidence": 0.35166099353840474,
+        "upper": 0.4
+      },
+      {
+        "accuracy": 0.5833333333333334,
+        "count": 24,
+        "lower": 0.4,
+        "mean_confidence": 0.4395048146446546,
+        "upper": 0.5
+      },
+      {
+        "accuracy": 0.5454545454545454,
+        "count": 11,
+        "lower": 0.5,
+        "mean_confidence": 0.542081968350844,
+        "upper": 0.6
+      },
+      {
+        "accuracy": 0.4166666666666667,
+        "count": 24,
+        "lower": 0.6,
+        "mean_confidence": 0.6488663417597612,
+        "upper": 0.7
+      },
+      {
+        "accuracy": 0.5666666666666667,
+        "count": 30,
+        "lower": 0.7,
+        "mean_confidence": 0.7602636247873307,
+        "upper": 0.8
+      },
+      {
+        "accuracy": 0.47058823529411764,
+        "count": 51,
+        "lower": 0.8,
+        "mean_confidence": 0.8590887058891502,
+        "upper": 0.9
+      },
+      {
+        "accuracy": 0.7445684086905461,
+        "count": 1703,
+        "lower": 0.9,
+        "mean_confidence": 0.9890937590734212,
+        "upper": 1.0
+      }
+    ]
+  },
+  "split": "test",
+  "verifier": {
+    "name": "nli-small",
+    "params": {
+      "contradict_threshold": 0.95,
+      "mode": "concat",
+      "model": "nli-deberta-v3-small-int8",
+      "onnx_file": "onnx/model_quint8_avx2.onnx",
+      "ranker": "rerank:ms-marco-MiniLM-L6-v2(bm25)",
+      "repo": "cross-encoder/nli-deberta-v3-small",
+      "revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+      "support_threshold": 0.05,
+      "top_k": 5
+    },
+    "version": "1"
+  },
+  "wall_seconds": 47.043709
+}

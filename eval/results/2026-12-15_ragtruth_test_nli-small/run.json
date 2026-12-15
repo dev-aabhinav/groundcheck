@@ -1,0 +1,254 @@
+{
+  "command": "uv run python eval/run_eval.py --dataset ragtruth --split test --verifier nli-small --confirm-test",
+  "dataset": "ragtruth",
+  "date": "2026-12-15T10:21:56Z",
+  "git": {
+    "commit": "5801959c91de9e952047bc4198723ba97d7659a3",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "manifest": {
+    "path": "eval/splits/ragtruth_test.jsonl",
+    "sha256": "4f3ee6d7f4ff9d7b0cb4aedc3d9540ec3884cc240a62a0981f6dcac6ba972075"
+  },
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.590113400308012,
+      "ci_low": 0.5467915410322047,
+      "value": 0.5682123655913979
+    },
+    "bootstrap": {
+      "confidence": 0.95,
+      "resamples": 1000,
+      "seed": 0,
+      "unit": "group"
+    },
+    "by_subset": {
+      "Data2txt": {
+        "accuracy": 0.47809377401998465,
+        "macro_f1": 0.27167322099286156,
+        "n_examples": 1301
+      },
+      "QA": {
+        "accuracy": 0.6314606741573033,
+        "macro_f1": 0.3376345867294455,
+        "n_examples": 890
+      },
+      "Summary": {
+        "accuracy": 0.6458598726114649,
+        "macro_f1": 0.363683506189361,
+        "n_examples": 785
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "supported",
+        "contradicted",
+        "not_enough_info"
+      ],
+      "rows_gold_columns_pred": [
+        [
+          1574,
+          94,
+          1051
+        ],
+        [
+          37,
+          6,
+          71
+        ],
+        [
+          26,
+          6,
+          111
+        ]
+      ]
+    },
+    "cost_usd_per_1000_claims": 0.0,
+    "ece": {
+      "ci_high": 0.4996284557354036,
+      "ci_low": 0.4600944575699212,
+      "value": 0.4792799642598971
+    },
+    "flag_not_supported": {
+      "f1": {
+        "ci_high": 0.27732848858008635,
+        "ci_low": 0.21199882932840416,
+        "value": 0.2431077694235589
+      },
+      "precision": {
+        "ci_high": 0.16817238408521304,
+        "ci_low": 0.1240174956343232,
+        "value": 0.14488424197162061
+      },
+      "recall": {
+        "ci_high": 0.8111923283261802,
+        "ci_low": 0.6956162414660438,
+        "value": 0.754863813229572
+      }
+    },
+    "latency_ms_per_claim": {
+      "mean": 192.2390903235941,
+      "p50": 182.53254849992118,
+      "p95": 295.50381650005875
+    },
+    "macro_f1": {
+      "ci_high": 0.3328731083367718,
+      "ci_low": 0.2957707445585832,
+      "value": 0.3128546742975919
+    },
+    "n_examples": 2976,
+    "n_groups": 450,
+    "per_class": {
+      "contradicted": {
+        "f1": {
+          "ci_high": 0.10038786340156204,
+          "ci_low": 0.018516385048643114,
+          "value": 0.05454545454545454
+        },
+        "precision": {
+          "ci_high": 0.10589486858573215,
+          "ci_low": 0.018687262028383528,
+          "value": 0.05660377358490566
+        },
+        "recall": {
+          "ci_high": 0.1010272213662044,
+          "ci_low": 0.017699115044247787,
+          "value": 0.05263157894736842
+        },
+        "support": 114
+      },
+      "not_enough_info": {
+        "f1": {
+          "ci_high": 0.1926651364965876,
+          "ci_low": 0.13127352799227798,
+          "value": 0.1613372093023256
+        },
+        "precision": {
+          "ci_high": 0.10976536201000132,
+          "ci_low": 0.07222484701688077,
+          "value": 0.09002433090024331
+        },
+        "recall": {
+          "ci_high": 0.8449769151846784,
+          "ci_low": 0.6974715942715114,
+          "value": 0.7762237762237763
+        },
+        "support": 143
+      },
+      "supported": {
+        "f1": {
+          "ci_high": 0.7403160260582425,
+          "ci_low": 0.7046916306787603,
+          "value": 0.7226813590449955
+        },
+        "precision": {
+          "ci_high": 0.9716501048508935,
+          "ci_low": 0.950492503878337,
+          "value": 0.9615149664019548
+        },
+        "recall": {
+          "ci_high": 0.6005463472968458,
+          "ci_low": 0.5572046859420656,
+          "value": 0.5788892975358588
+        },
+        "support": 2719
+      }
+    },
+    "reliability_bins": [
+      {
+        "accuracy": 0.8064516129032258,
+        "count": 124,
+        "lower": 0.0,
+        "mean_confidence": 0.07163971623465899,
+        "upper": 0.1
+      },
+      {
+        "accuracy": 0.7913043478260869,
+        "count": 115,
+        "lower": 0.1,
+        "mean_confidence": 0.14310045125691787,
+        "upper": 0.2
+      },
+      {
+        "accuracy": 0.8831168831168831,
+        "count": 77,
+        "lower": 0.2,
+        "mean_confidence": 0.2523878816660349,
+        "upper": 0.3
+      },
+      {
+        "accuracy": 0.9019607843137255,
+        "count": 51,
+        "lower": 0.3,
+        "mean_confidence": 0.3515511435620925,
+        "upper": 0.4
+      },
+      {
+        "accuracy": 0.7962962962962963,
+        "count": 54,
+        "lower": 0.4,
+        "mean_confidence": 0.45215602881378597,
+        "upper": 0.5
+      },
+      {
+        "accuracy": 0.8823529411764706,
+        "count": 51,
+        "lower": 0.5,
+        "mean_confidence": 0.5572747050547132,
+        "upper": 0.6
+      },
+      {
+        "accuracy": 0.8888888888888888,
+        "count": 63,
+        "lower": 0.6,
+        "mean_confidence": 0.6454912499775962,
+        "upper": 0.7
+      },
+      {
+        "accuracy": 0.8,
+        "count": 65,
+        "lower": 0.7,
+        "mean_confidence": 0.7581245193114647,
+        "upper": 0.8
+      },
+      {
+        "accuracy": 0.8333333333333334,
+        "count": 126,
+        "lower": 0.8,
+        "mean_confidence": 0.8554572464218215,
+        "upper": 0.9
+      },
+      {
+        "accuracy": 0.4822222222222222,
+        "count": 2250,
+        "lower": 0.9,
+        "mean_confidence": 0.98357061801043,
+        "upper": 1.0
+      }
+    ]
+  },
+  "split": "test",
+  "verifier": {
+    "name": "nli-small",
+    "params": {
+      "contradict_threshold": 0.95,
+      "mode": "concat",
+      "model": "nli-deberta-v3-small-int8",
+      "onnx_file": "onnx/model_quint8_avx2.onnx",
+      "ranker": "rerank:ms-marco-MiniLM-L6-v2(bm25)",
+      "repo": "cross-encoder/nli-deberta-v3-small",
+      "revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+      "support_threshold": 0.05,
+      "top_k": 5
+    },
+    "version": "1"
+  },
+  "wall_seconds": 572.151695
+}
