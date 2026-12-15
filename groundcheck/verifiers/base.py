@@ -24,6 +24,13 @@ class VerifierResult(BaseModel):
     quote: str | None = None
     # Money spent on this call (LLM tokens); 0 for local models.
     cost_usd: float = Field(default=0.0, ge=0.0)
+    # Which verifier made the decision: in a cascade, the first or second stage.
+    decided_by: str | None = None
+    # A short human-readable reason (the LLM judge's sentence), shown in the UI.
+    rationale: str | None = None
+    # Set when a stage failed and a cheaper answer was used instead, e.g.
+    # "llm error: timeout". None means everything ran as intended.
+    fallback_reason: str | None = None
 
 
 class Verifier(Protocol):
