@@ -83,7 +83,7 @@ def main() -> None:
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for path in sorted(RESULTS_DIR.glob("*/run.json")):
         run = json.loads(path.read_text())
-        if run["dataset"] in ("extraction", "fever_retrieval") or (
+        if run["dataset"] in ("extraction", "fever_retrieval", "nli_tuning") or (
             args.split and run["split"] != args.split
         ):
             continue
