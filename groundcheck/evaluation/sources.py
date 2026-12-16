@@ -17,10 +17,16 @@ RAGTRUTH_REVISION = "c103204b9ce28d6bbad859304bf30de72b8ed8fe"  # ParticleMedia/
 # file. (The fever/fever parquet conversion on the Hub is truncated at about
 # 3.7M pages, so it is not used.)
 BEIR_FEVER_REVISION = "426aea4d30c65c041f093ae072e25fb5a0e64659"
+# osunlp/AttributionBench: human labels for "does this cited evidence support
+# this claim?" on answers from generative search systems (M5 citation check).
+ATTRIBUTION_BENCH_REVISION = "62569e644f4186606f54f742178a4517431b42e1"
 
 _FEVER_URL = f"https://huggingface.co/datasets/copenlu/fever_gold_evidence/resolve/{FEVER_REVISION}"
 _RAGTRUTH_URL = f"https://raw.githubusercontent.com/ParticleMedia/RAGTruth/{RAGTRUTH_REVISION}"
 _BEIR_FEVER_URL = f"https://huggingface.co/datasets/BeIR/fever/resolve/{BEIR_FEVER_REVISION}"
+_ATTRIBUTION_URL = (
+    f"https://huggingface.co/datasets/osunlp/AttributionBench/resolve/{ATTRIBUTION_BENCH_REVISION}"
+)
 
 
 @dataclass(frozen=True)
@@ -29,7 +35,8 @@ class RawFile:
     sha256: str
     licence: str
     # "core" files are small and always downloaded; "wiki" (1.9 GB) is only
-    # needed to build the retrieval benchmark (eval/prepare_retrieval.py).
+    # needed to build the retrieval benchmark (eval/prepare_retrieval.py);
+    # "attribution" is downloaded by eval/run_citation_eval.py when first needed.
     group: str = "core"
 
 
@@ -67,6 +74,31 @@ RAW_FILES["beir_fever/corpus.parquet"] = RawFile(
     "CC BY-SA 4.0 (BEIR); Wikipedia text CC BY-SA 3.0",
     group="wiki",
 )
+
+_ATTRIBUTION_LICENCE = (
+    "Apache-2.0 (AttributionBench); built from ExpertQA (MIT), Stanford-GenSearch, "
+    "AttributedQA, LFQA, HAGRID, BEGIN and AttrScore, which keep their own terms"
+)
+for _split, _file, _sha in (
+    (
+        "dev",
+        "dev_all_subset_balanced.jsonl",
+        "a744d1f84e621015f7a7e1941c3fb3f0838be767645dfb2ec784efd3133ab7d6",
+    ),
+    (
+        "test",
+        "test_all_subset_balanced.jsonl",
+        "c2ff75dd4ea5cf12d86166ead66a96b42d5001a36daf02ff71303ef3317715a8",
+    ),
+    (
+        "test_ood",
+        "test_ood_all_subset_balanced.jsonl",
+        "90d8f5363cec90197f80b3e896dad17e091a108a5bf282c3d515d48c9a01a934",
+    ),
+):
+    RAW_FILES[f"attribution_bench/{_split}.jsonl"] = RawFile(
+        f"{_ATTRIBUTION_URL}/{_file}", _sha, _ATTRIBUTION_LICENCE, group="attribution"
+    )
 
 
 def sha256_of(path: Path) -> str:

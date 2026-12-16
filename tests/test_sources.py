@@ -33,6 +33,7 @@ def test_every_pinned_file_has_a_full_checksum_and_licence() -> None:
             sources.FEVER_REVISION,
             sources.RAGTRUTH_REVISION,
             sources.BEIR_FEVER_REVISION,
+            sources.ATTRIBUTION_BENCH_REVISION,
         )
         assert any(r in spec.url for r in revisions)
-        assert spec.group in ("core", "wiki")
+        assert spec.group in ("core", "wiki", "attribution")
