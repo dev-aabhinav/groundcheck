@@ -23,7 +23,7 @@ def test_constants_match_the_recorded_dev_tuning() -> None:
     nli = json.loads((CONFIGS / "nli.json").read_text())
     assert nli["default"] == factory.DEFAULT_NLI
     assert nli["escalate_below"] == factory.ESCALATE_BELOW
-    assert nli["variants"] == {
+    as_dict = {
         name: {
             "model": c.model,
             "mode": c.mode,
@@ -31,6 +31,20 @@ def test_constants_match_the_recorded_dev_tuning() -> None:
             "contradict_threshold": c.contradict_threshold,
         }
         for name, c in factory.NLI_CONFIGS.items()
+    }
+    hybrid = as_dict.pop("nli-xsmall-hybrid")
+    assert nli["variants"] == as_dict
+    # M8: no candidate won, so the default is unchanged; the opt-in hybrid
+    # variant uses the thresholds its dev selection run chose.
+    evidence = json.loads((CONFIGS / "evidence.json").read_text())
+    assert evidence["winner"] is None and evidence["verifier"] == factory.DEFAULT_NLI
+    run = json.loads((REPO / evidence["run"] / "run.json").read_text())
+    row = next(c for c in run["candidates"] if c["name"] == "hybrid")
+    assert hybrid == {
+        "model": run["model"],
+        "mode": row["mode"],
+        "support_threshold": row["support_threshold"],
+        "contradict_threshold": row["contradict_threshold"],
     }
     # The citation check reuses the default verifier; its own dev tuning kept
     # the default threshold, so the two must agree.

@@ -38,6 +38,11 @@ NLI_CONFIGS: dict[str, NLIConfig] = {
     "nli-xsmall": NLIConfig("nli-deberta-v3-xsmall-int8", "concat", 0.05, 0.95),
     "nli-small": NLIConfig("nli-deberta-v3-small-int8", "concat", 0.05, 0.95),
     "nli-base": NLIConfig("nli-deberta-v3-base-int8", "concat", 0.1, 0.85),
+    # M8 (ADR 0034): opt-in. Better on RAGTruth dev than nli-xsmall, but about
+    # 3.3x the model time per claim, over the latency limit fixed in advance
+    # in eval/tune_evidence.py, so it is not the default. Thresholds from
+    # eval/results/2026-12-16_tuning_evidence_dev_rerun ("hybrid" row).
+    "nli-xsmall-hybrid": NLIConfig("nli-deberta-v3-xsmall-int8", "hybrid", 0.05, 0.95),
 }
 # Within 0.01 mean macro-F1 of nli-base on dev and fastest, so chosen by the
 # rule fixed before tuning (ADR 0027).
