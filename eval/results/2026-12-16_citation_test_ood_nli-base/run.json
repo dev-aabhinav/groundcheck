@@ -1,0 +1,124 @@
+{
+  "command": "uv run python eval/run_citation_eval.py --verifier nli-base --split test_ood --confirm-test",
+  "data": {
+    "file": "attribution_bench/test_ood.jsonl",
+    "sha256": "90d8f5363cec90197f80b3e896dad17e091a108a5bf282c3d515d48c9a01a934",
+    "url": "https://huggingface.co/datasets/osunlp/AttributionBench/resolve/62569e644f4186606f54f742178a4517431b42e1/test_ood_all_subset_balanced.jsonl"
+  },
+  "dataset": "attribution_bench",
+  "date": "2026-12-16T13:11:07Z",
+  "git": {
+    "commit": "13a913ddf0b3cda313e3930b2fb1ffd7d9ccaca8",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.7836590057319225,
+      "ci_low": 0.7387105741628659,
+      "value": 0.7609727164887308
+    },
+    "bootstrap": {
+      "confidence": 0.95,
+      "resamples": 1000,
+      "seed": 0,
+      "unit": "group"
+    },
+    "by_subset": {
+      "AttrScore-GenSearch": {
+        "accuracy": 0.7530864197530864,
+        "estimated_citation_precision": 0.42592592592592593,
+        "macro_f1": 0.7517241379310345,
+        "n_examples": 162
+      },
+      "BEGIN": {
+        "accuracy": 0.8348623853211009,
+        "estimated_citation_precision": 0.536697247706422,
+        "macro_f1": 0.8346396965865992,
+        "n_examples": 436
+      },
+      "HAGRID": {
+        "accuracy": 0.7325367647058824,
+        "estimated_citation_precision": 0.6075367647058824,
+        "macro_f1": 0.7294075919508058,
+        "n_examples": 1088
+      }
+    },
+    "cost_usd_per_1000_claims": 0.0,
+    "estimated_citation_precision": {
+      "ci_high": 0.5977886043501246,
+      "ci_low": 0.5453396469695362,
+      "value": 0.571767497034401
+    },
+    "flag_f1": {
+      "ci_high": 0.7680497650090964,
+      "ci_low": 0.7158040210377112,
+      "value": 0.7424920127795527
+    },
+    "flag_precision": {
+      "ci_high": 0.8342421525139546,
+      "ci_low": 0.7759678901398496,
+      "value": 0.8047091412742382
+    },
+    "flag_recall": {
+      "ci_high": 0.7262278941003009,
+      "ci_low": 0.6535661764705882,
+      "value": 0.6892052194543298
+    },
+    "human_citation_precision": {
+      "ci_high": 0.5279022682754212,
+      "ci_low": 0.47173688109804696,
+      "value": 0.5
+    },
+    "latency_ms_per_claim": {
+      "mean": 153.59809962752405,
+      "p50": 125.36842800000159,
+      "p95": 343.3733559999723
+    },
+    "macro_f1": {
+      "ci_high": 0.7826036789712894,
+      "ci_low": 0.7380860862175249,
+      "value": 0.7597352150228699
+    },
+    "n_examples": 1686,
+    "n_groups": 1012,
+    "support_f1": {
+      "ci_high": 0.8002201735499962,
+      "ci_low": 0.7530005853899003,
+      "value": 0.7769784172661871
+    },
+    "support_precision": {
+      "ci_high": 0.7622594971092158,
+      "ci_low": 0.6925259270312617,
+      "value": 0.7282157676348547
+    },
+    "support_recall": {
+      "ci_high": 0.8568004560164754,
+      "ci_low": 0.8072679542679543,
+      "value": 0.8327402135231317
+    }
+  },
+  "split": "test_ood",
+  "verifier": {
+    "name": "nli-base",
+    "params": {
+      "contradict_threshold": 0.85,
+      "mode": "concat",
+      "model": "nli-deberta-v3-base-int8",
+      "onnx_file": "onnx/model_quint8_avx2.onnx",
+      "ranker": "rerank:ms-marco-MiniLM-L6-v2(bm25)",
+      "repo": "cross-encoder/nli-deberta-v3-base",
+      "revision": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+      "support_threshold": 0.1,
+      "top_k": 5
+    },
+    "version": "1"
+  },
+  "wall_seconds": 258.99772
+}
