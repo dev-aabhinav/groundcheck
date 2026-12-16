@@ -1,0 +1,48 @@
+[
+  {
+    "id": "satire-source",
+    "title": "A satire page quoted as fact",
+    "why": "AI search answers have repeated jokes from satire sites as if they were facts. Here one source is a satire page; the other is a plain reference page.",
+    "answer": "Doctors now recommend drinking a glass of seawater every morning to stay hydrated. [1] Seawater is about 3.5% salt by weight. [2]",
+    "sources": [
+      {
+        "url": "https://dailyspoof.example/health/seawater-breakfast",
+        "title": "Doctors Urge Nation To Start Day With Glass Of Seawater",
+        "text": "Doctors Urge Nation To Start Day With Glass Of Seawater\nIn a move hailed as a breakthrough for hydration, doctors now recommend drinking a glass of seawater every morning to stay hydrated. \"The ocean is basically a giant water bottle,\" said one spokesperson, gesturing at a beach.\nThe Daily Spoof is a satirical news site. All stories on this site are fictional."
+      },
+      {
+        "url": "https://oceanfacts.example/salinity",
+        "title": "How salty is the ocean?",
+        "text": "How salty is the ocean?\nOn average, seawater is about 3.5% salt by weight, mostly sodium chloride.\nDrinking seawater does not hydrate people. The kidneys must use more water to remove the extra salt than the seawater provides, so drinking it makes dehydration worse."
+      }
+    ]
+  },
+  {
+    "id": "wrong-citations",
+    "title": "Right facts, wrong footnotes",
+    "why": "Every claim is backed by some source, but two of the footnotes point at the wrong one. GroundCheck reads each source on its own to tell these apart.",
+    "answer": "The Eiffel Tower is a wrought-iron tower in Paris. [1] It was completed in 1889. [2] The tower is about 330 metres tall. [1]",
+    "sources": [
+      {
+        "title": "Reference note 1",
+        "text": "The Eiffel Tower is a wrought-iron lattice tower in Paris, France. It was completed in 1889 as the entrance arch to the World's Fair."
+      },
+      {
+        "title": "Reference note 2",
+        "text": "Including its antennas, the Eiffel Tower is about 330 metres tall, roughly the height of an 81-storey building."
+      }
+    ]
+  },
+  {
+    "id": "contradicted-and-uncited",
+    "title": "A wrong date and a claim with no footnote",
+    "why": "One claim says the opposite of its source; another has no citation even though a source backs it.",
+    "answer": "The first crewed Moon landing took place in 1972. [1] Neil Armstrong was the first person to walk on the Moon.",
+    "sources": [
+      {
+        "title": "Reference note 1",
+        "text": "Apollo 11 was the first crewed mission to land on the Moon, in July 1969. Neil Armstrong was the first person to walk on the lunar surface, followed by Buzz Aldrin."
+      }
+    ]
+  }
+]

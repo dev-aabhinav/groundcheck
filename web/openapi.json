@@ -1,0 +1,913 @@
+{
+ "components": {
+  "schemas": {
+   "CheckReport": {
+    "additionalProperties": false,
+    "properties": {
+     "claims": {
+      "items": {
+       "$ref": "#/components/schemas/ClaimReport"
+      },
+      "title": "Claims",
+      "type": "array"
+     },
+     "disclaimers": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Disclaimers",
+      "type": "array"
+     },
+     "fixes": {
+      "items": {
+       "$ref": "#/components/schemas/Fix"
+      },
+      "title": "Fixes",
+      "type": "array"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceReport"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "weakest_sources": {
+      "items": {
+       "$ref": "#/components/schemas/WeakSource"
+      },
+      "title": "Weakest Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "summary",
+     "claims",
+     "sources",
+     "weakest_sources",
+     "fixes",
+     "meta",
+     "disclaimers"
+    ],
+    "title": "CheckReport",
+    "type": "object"
+   },
+   "CheckRequest": {
+    "additionalProperties": false,
+    "examples": [
+     {
+      "answer": "The cafe is in Paris. [1] It serves only vegan food. [1]",
+      "sources": [
+       {
+        "text": "The cafe, in Paris, is known for its steak frites."
+       }
+      ]
+     }
+    ],
+    "properties": {
+     "answer": {
+      "maxLength": 5000,
+      "minLength": 1,
+      "title": "Answer",
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceIn"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "answer",
+     "sources"
+    ],
+    "title": "CheckRequest",
+    "type": "object"
+   },
+   "CheckResponse": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "report": {
+      "$ref": "#/components/schemas/CheckReport"
+     }
+    },
+    "required": [
+     "id",
+     "report"
+    ],
+    "title": "CheckResponse",
+    "type": "object"
+   },
+   "CitationStatus": {
+    "enum": [
+     "correct",
+     "wrong_source",
+     "unsupported",
+     "uncited_supported",
+     "uncited_unsupported"
+    ],
+    "title": "CitationStatus",
+    "type": "string"
+   },
+   "ClaimReport": {
+    "additionalProperties": false,
+    "properties": {
+     "citation_status": {
+      "$ref": "#/components/schemas/CitationStatus"
+     },
+     "cited_source_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Cited Source Ids",
+      "type": "array"
+     },
+     "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+     },
+     "contradicting_source_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Contradicting Source Ids",
+      "type": "array"
+     },
+     "evidence_source_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Source Id"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "$ref": "#/components/schemas/Label"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "rationale": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rationale"
+     },
+     "span": {
+      "$ref": "#/components/schemas/Span"
+     },
+     "supporting_source_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supporting Source Ids",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "text",
+     "span",
+     "label",
+     "confidence",
+     "cited_source_ids",
+     "citation_status",
+     "supporting_source_ids",
+     "contradicting_source_ids"
+    ],
+    "title": "ClaimReport",
+    "type": "object"
+   },
+   "CredibilityReport": {
+    "additionalProperties": false,
+    "properties": {
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/ReasonLine"
+      },
+      "title": "Reasons",
+      "type": "array"
+     },
+     "score": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "integer"
+     },
+     "site_type": {
+      "title": "Site Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "score",
+     "level",
+     "site_type",
+     "reasons"
+    ],
+    "title": "CredibilityReport",
+    "type": "object"
+   },
+   "Fix": {
+    "additionalProperties": false,
+    "description": "One concrete edit that would make the answer better grounded.",
+    "properties": {
+     "claim_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claim Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/FixKind"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "source_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Id"
+     }
+    },
+    "required": [
+     "kind",
+     "message"
+    ],
+    "title": "Fix",
+    "type": "object"
+   },
+   "FixKind": {
+    "enum": [
+     "contradicted",
+     "sources_disagree",
+     "wrong_source",
+     "missing_source",
+     "unsupported_citation",
+     "no_support",
+     "add_citation",
+     "weak_support",
+     "unreadable_source"
+    ],
+    "title": "FixKind",
+    "type": "string"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "demo_mode": {
+      "title": "Demo Mode",
+      "type": "boolean"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "version",
+     "demo_mode"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "Label": {
+    "description": "The three possible outcomes of checking one claim against its evidence.\n\nStrEnum (not plain Enum) so each member *is* a string: it serialises to\nJSON as \"supported\" with no custom encoder, and compares equal to \"supported\".",
+    "enum": [
+     "supported",
+     "contradicted",
+     "not_enough_info"
+    ],
+    "title": "Label",
+    "type": "string"
+   },
+   "Meta": {
+    "additionalProperties": false,
+    "properties": {
+     "cache_hits": {
+      "title": "Cache Hits",
+      "type": "integer"
+     },
+     "cache_misses": {
+      "title": "Cache Misses",
+      "type": "integer"
+     },
+     "cost_usd": {
+      "title": "Cost Usd",
+      "type": "number"
+     },
+     "extractor": {
+      "title": "Extractor",
+      "type": "string"
+     },
+     "groundcheck_version": {
+      "title": "Groundcheck Version",
+      "type": "string"
+     },
+     "notes": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     },
+     "verifier": {
+      "title": "Verifier",
+      "type": "string"
+     },
+     "verifier_version": {
+      "title": "Verifier Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "groundcheck_version",
+     "extractor",
+     "verifier",
+     "verifier_version",
+     "cost_usd",
+     "seconds",
+     "cache_hits",
+     "cache_misses"
+    ],
+    "title": "Meta",
+    "type": "object"
+   },
+   "Ready": {
+    "properties": {
+     "daily_budget_usd": {
+      "title": "Daily Budget Usd",
+      "type": "number"
+     },
+     "demo_mode": {
+      "title": "Demo Mode",
+      "type": "boolean"
+     },
+     "llm_enabled": {
+      "title": "Llm Enabled",
+      "type": "boolean"
+     },
+     "postgres": {
+      "title": "Postgres",
+      "type": "string"
+     },
+     "redis": {
+      "title": "Redis",
+      "type": "string"
+     },
+     "spent_today_usd": {
+      "title": "Spent Today Usd",
+      "type": "number"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "verifier": {
+      "title": "Verifier",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "redis",
+     "postgres",
+     "verifier",
+     "llm_enabled",
+     "demo_mode",
+     "spent_today_usd",
+     "daily_budget_usd"
+    ],
+    "title": "Ready",
+    "type": "object"
+   },
+   "ReasonLine": {
+    "additionalProperties": false,
+    "properties": {
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     },
+     "points": {
+      "title": "Points",
+      "type": "integer"
+     },
+     "signal": {
+      "title": "Signal",
+      "type": "string"
+     }
+    },
+    "required": [
+     "signal",
+     "points",
+     "detail"
+    ],
+    "title": "ReasonLine",
+    "type": "object"
+   },
+   "SavedCheck": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "report": {
+      "additionalProperties": true,
+      "title": "Report",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "answer",
+     "report"
+    ],
+    "title": "SavedCheck",
+    "type": "object"
+   },
+   "SourceIn": {
+    "additionalProperties": false,
+    "description": "A source: its text, its URL, or both.\n\nWith text, the text is checked and the URL is only used for credibility.\nWith a URL alone, the API fetches the page (robots.txt respected).",
+    "properties": {
+     "text": {
+      "anyOf": [
+       {
+        "maxLength": 50000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "format": "uri",
+        "maxLength": 2083,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "title": "SourceIn",
+    "type": "object"
+   },
+   "SourceReport": {
+    "additionalProperties": false,
+    "properties": {
+     "cited_by": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Cited By",
+      "type": "array"
+     },
+     "credibility": {
+      "$ref": "#/components/schemas/CredibilityReport"
+     },
+     "fetch_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fetch Error"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "supports": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supports",
+      "type": "array"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "required": [
+     "id",
+     "credibility",
+     "cited_by",
+     "supports"
+    ],
+    "title": "SourceReport",
+    "type": "object"
+   },
+   "Span": {
+    "additionalProperties": false,
+    "description": "A half-open character range [start, end) into a piece of text.\n\nHalf-open, like Python slicing and C++ iterators: text[start:end] is the\nexact substring, and end - start is its length.",
+    "properties": {
+     "end": {
+      "minimum": 0.0,
+      "title": "End",
+      "type": "integer"
+     },
+     "start": {
+      "minimum": 0.0,
+      "title": "Start",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "start",
+     "end"
+    ],
+    "title": "Span",
+    "type": "object"
+   },
+   "Summary": {
+    "additionalProperties": false,
+    "properties": {
+     "citation_precision": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Citation Precision"
+     },
+     "citation_recall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Citation Recall"
+     },
+     "groundedness": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Groundedness"
+     },
+     "n_citations": {
+      "title": "N Citations",
+      "type": "integer"
+     },
+     "n_claims": {
+      "title": "N Claims",
+      "type": "integer"
+     },
+     "n_contradicted": {
+      "title": "N Contradicted",
+      "type": "integer"
+     },
+     "n_not_enough_info": {
+      "title": "N Not Enough Info",
+      "type": "integer"
+     },
+     "n_supported": {
+      "title": "N Supported",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "n_claims",
+     "n_supported",
+     "n_contradicted",
+     "n_not_enough_info",
+     "groundedness",
+     "n_citations",
+     "citation_precision",
+     "citation_recall"
+    ],
+    "title": "Summary",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WeakSource": {
+    "additionalProperties": false,
+    "properties": {
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id",
+     "reasons"
+    ],
+    "title": "WeakSource",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "description": "Checks whether the claims in an AI answer are supported by its sources. It does not decide what is true.",
+  "title": "GroundCheck API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/check": {
+   "post": {
+    "operationId": "check_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check"
+   }
+  },
+  "/checks/{check_id}": {
+   "get": {
+    "operationId": "get_check_checks__check_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "check_id",
+      "required": true,
+      "schema": {
+       "title": "Check Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedCheck"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Check"
+   }
+  },
+  "/health": {
+   "get": {
+    "description": "Liveness: the process is up. Touches no database or model on purpose.",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/ready": {
+   "get": {
+    "description": "Readiness: loads the verifier if needed and reports what is in use.",
+    "operationId": "ready_ready_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ready"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ready"
+   }
+  }
+ }
+}
