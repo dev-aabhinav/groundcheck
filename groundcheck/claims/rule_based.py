@@ -12,7 +12,7 @@ from groundcheck.text import is_claim_like
 
 class RuleBasedExtractor:
     name = "rule_based"
-    version = "1"
+    version = "2"  # 2: markers after a full stop attach to the sentence before (M6)
 
     def extract(self, answer: str) -> ExtractionResult:
         claims = [

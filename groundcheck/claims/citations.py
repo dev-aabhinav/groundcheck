@@ -10,6 +10,8 @@ import re
 # "[1]", "[12]", "[1, 2]" (numbers only, so "[sic]" or "[Note]" are not citations)
 _MARKER = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 _SPACE_BEFORE_PUNCT = re.compile(r"\s+([.,;:!?])")
+# Markers at the very start of a piece: "[1] The cafe..." after "Paris. [1] The cafe..."
+_LEADING = re.compile(r"^(?:\s*\[\d+(?:\s*,\s*\d+)*\])+")
 
 
 def find_citations(text: str) -> tuple[str, ...]:
@@ -33,3 +35,14 @@ def strip_citations(text: str) -> str:
 def is_citation_only(text: str) -> bool:
     """True for pieces like "[1]" or "[2][3]." that hold nothing but citations."""
     return bool(_MARKER.search(text)) and not strip_citations(text).strip(" .,;:")
+
+
+def leading_citations_end(text: str) -> int:
+    """Length of the run of markers that starts the text (0 if none).
+
+    "Paris. [1] The cafe serves pizza." is split after "Paris." because the
+    marker follows the full stop, so the next piece starts with "[1]". That
+    marker belongs to the sentence *before* it.
+    """
+    match = _LEADING.match(text)
+    return match.end() if match else 0

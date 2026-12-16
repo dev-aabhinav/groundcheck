@@ -84,7 +84,7 @@ def format_sentences(texts: list[str]) -> str:
 
 class LLMClaimExtractor:
     name = "llm"
-    version = "1"
+    version = "2"  # 2: markers after a full stop attach to the sentence before (M6)
 
     def __init__(self, client: LLMClient, max_tokens: int = 4000) -> None:
         self.client = client

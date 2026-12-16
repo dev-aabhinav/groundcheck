@@ -4,7 +4,12 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from groundcheck.claims.citations import find_citations, is_citation_only, strip_citations
+from groundcheck.claims.citations import (
+    find_citations,
+    is_citation_only,
+    leading_citations_end,
+    strip_citations,
+)
 from groundcheck.schemas import Claim, Span
 from groundcheck.text import split_sentences
 
@@ -29,17 +34,16 @@ def sentence_units(answer: str) -> list[SentenceUnit]:
     units: list[SentenceUnit] = []
     for span in split_sentences(answer):
         piece = span.slice(answer)
+        lead = leading_citations_end(piece)
+        if lead and units and not is_citation_only(piece):
+            # "[1] Next sentence.": give the leading markers to the previous
+            # sentence and keep the rest as a sentence of its own.
+            units[-1] = _with_markers(units[-1], piece[:lead], span.start + lead)
+            rest = len(piece) - len(piece[lead:].lstrip())
+            span = Span(start=span.start + rest, end=span.end)
+            piece = span.slice(answer)
         if is_citation_only(piece) and units:
-            previous = units[-1]
-            merged_ids = previous.cited_source_ids + tuple(
-                i for i in find_citations(piece) if i not in previous.cited_source_ids
-            )
-            units[-1] = previous.model_copy(
-                update={
-                    "span": Span(start=previous.span.start, end=span.end),
-                    "cited_source_ids": merged_ids,
-                }
-            )
+            units[-1] = _with_markers(units[-1], piece, span.end)
             continue
         units.append(
             SentenceUnit(
@@ -47,6 +51,16 @@ def sentence_units(answer: str) -> list[SentenceUnit]:
             )
         )
     return units
+
+
+def _with_markers(unit: SentenceUnit, markers: str, new_end: int) -> SentenceUnit:
+    """The unit with extra cited ids and its span stretched to cover the markers."""
+    merged = unit.cited_source_ids + tuple(
+        i for i in find_citations(markers) if i not in unit.cited_source_ids
+    )
+    return unit.model_copy(
+        update={"span": Span(start=unit.span.start, end=new_end), "cited_source_ids": merged}
+    )
 
 
 class ExtractionResult(BaseModel):

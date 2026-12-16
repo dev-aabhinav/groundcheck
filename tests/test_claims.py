@@ -164,3 +164,19 @@ def test_factory_defaults_to_free_rule_based_extractor() -> None:
 def test_factory_uses_llm_with_key_and_demo_off() -> None:
     settings = Settings(_env_file=None, llm_api_key=SecretStr("k"), demo_mode=False)
     assert isinstance(make_extractor(settings), LLMClaimExtractor)
+
+
+def test_marker_after_full_stop_mid_paragraph_belongs_to_the_sentence_before() -> None:
+    # Found in M6: "Paris. [1] The cafe..." used to give [1] to the *next* sentence.
+    answer = "The cafe is in Paris. [1] It serves pizza. [2, 3] It opened in 1990."
+    units = sentence_units(answer)
+    assert [(u.text, u.cited_source_ids) for u in units] == [
+        ("The cafe is in Paris.", ("1",)),
+        ("It serves pizza.", ("2", "3")),
+        ("It opened in 1990.", ()),
+    ]
+    assert [u.span.slice(answer) for u in units] == [
+        "The cafe is in Paris. [1]",
+        "It serves pizza. [2, 3]",
+        "It opened in 1990.",
+    ]
