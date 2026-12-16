@@ -13,7 +13,7 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M6 (API). `POST /check` returns a full report for an answer and up to 5 sources (text or URLs): verdicts with quotes, citation statuses, credibility per source, groundedness, weakest sources and suggested fixes, with caching, rate limits, a daily spend cap, demo mode and shareable saved checks. On real AI answers a check takes 0.94 s on average with an empty cache (CPU only). The NLI verifier is the measured default: strong on FEVER-style claims, no better than the word-overlap baseline on RAGTruth; the citation check agrees with human judges about two times in three on AttributionBench. The LLM judge, cascade and LLM claim extractor are built but not measured yet (no paid API calls approved). The web app comes in M7; the live demo and demo GIF in M9.
+> **Status:** milestone M7 (web app). A Next.js site lets you paste an answer and its sources (text or URLs) and shows each claim highlighted by verdict, with the evidence quote, citation status, credibility of every source, the weakest sources and suggested fixes. It also has an examples gallery (real RAGTruth answers next to human annotations, plus constructed cases) and an evaluation dashboard generated from the saved runs. Behind it, `POST /check` takes 0.94 s on average on real AI answers with an empty cache (CPU only), with caching, rate limits, a daily spend cap and demo mode. The NLI verifier is the measured default: strong on FEVER-style claims, no better than the word-overlap baseline on RAGTruth; the citation check agrees with human judges about two times in three on AttributionBench. The LLM judge, cascade and LLM claim extractor are built but not measured yet (no paid API calls approved). The live demo and demo GIF come in M9.
 
 ## Results
 
@@ -107,6 +107,14 @@ curl -s -X POST http://localhost:8000/check -H 'content-type: application/json' 
   -d '{"answer": "The Eiffel Tower is in Paris. [1]", "sources": [{"text": "The Eiffel Tower is a wrought-iron lattice tower in Paris, France."}]}'
 ```
 
+Web app (needs Node.js 22; the API above on port 8000):
+
+```bash
+cd web
+npm ci
+npm run dev                  # http://localhost:3000 (examples and evaluation pages work without the API)
+```
+
 API reference: [docs/API.md](docs/API.md) · design and capacity: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) · operations: [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 Evaluation (downloads ~130 MB of pinned, checksum-verified data into `data/raw/`):
@@ -118,7 +126,7 @@ uv run python eval/run_eval.py --dataset fever --split dev --verifier nli   # do
 uv run python eval/results_table.py                                   # table of all recorded runs
 ```
 
-Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (strict), `pytest`, and a Docker image build.
+Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (strict), `pytest`, live Redis/Postgres tests, the web app (generated types current, `tsc`, Vitest, production build), and a Docker image build.
 
 ## Repository map
 
@@ -127,9 +135,9 @@ Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (str
 | `groundcheck/` | Core library: data models, settings, text utilities, verifiers, evaluation harness |
 | `api/` | FastAPI application |
 | `tests/` | Unit tests |
-| `eval/` | Evaluation scripts, frozen split manifests, tuned configs and versioned results |
+| `eval/` | Evaluation scripts, frozen split manifests, tuned configs, versioned results, and the scripts that build the web app's dashboard and gallery data |
 | `bench/` | Latency benchmarks with saved results |
-| `web/` | Next.js frontend *(M7)* |
+| `web/` | Next.js frontend: check page, examples gallery, evaluation dashboard ([web/README.md](web/README.md)) |
 | `deploy/` | Dockerfiles and deployment config |
 | `docs/` | Architecture, system design, API, runbook, evaluation, credibility, ADRs |
 

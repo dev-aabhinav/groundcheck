@@ -317,6 +317,38 @@ sequenceDiagram
 | `groundcheck/verifiers/cache.py` | `CachingVerifier`, cache key, in-memory LRU |
 | `groundcheck/fetch.py` | Polite, SSRF-safe fetching and HTML-to-text ([ADR 0031](adr/0031-url-fetching-policy.md)) |
 
+## Web app (M7)
+
+A thin Next.js client ([ADR 0018](adr/0018-nextjs-frontend.md), [ADR 0033](adr/0033-web-app-structure.md)). It renders the API's `CheckReport` and does no checking itself.
+
+```mermaid
+flowchart LR
+    subgraph build["Build time (committed files)"]
+        O["api/export_openapi.py"] --> OJ["web/openapi.json"]
+        OJ -->|npm run gen:types| TS["src/lib/api-schema.ts"]
+        RUNS["eval/results/*/run.json<br/>bench/results/*"] -->|eval/build_dashboard.py| EJ["src/data/evaluation.json"]
+        GI["eval/gallery + RAGTruth"] -->|"eval/build_gallery.py<br/>(real pipeline)"| XJ["src/data/examples.json"]
+    end
+    subgraph site["Next.js pages"]
+        CHECK["/ check form"] -->|POST /check| API[(API)]
+        SHARE["/checks/[id]"] -->|GET /checks/id| API
+        GAL["/examples, /examples/[id]<br/>(static)"]
+        DASH["/evaluation (static)"]
+    end
+    TS --> CHECK
+    XJ --> GAL
+    EJ --> DASH
+```
+
+| Page | What it shows | Needs the API? |
+|---|---|---|
+| `/` | Answer and sources form (text or URL, up to 5), then the report: summary tiles, the answer with each claim highlighted by verdict, an evidence panel for the selected claim, fixes, source cards with every credibility line, and all disclaimers | yes |
+| `/examples`, `/examples/[id]` | Saved reports for 3 constructed and 4 real (RAGTruth) answers, with human-annotated spans shown next to our verdicts | no (built at build time) |
+| `/evaluation` | Test-split results with 95% intervals, a reliability diagram, a confusion matrix, latency and the "not measured yet" list, each row linked to its run and commit | no |
+| `/checks/[id]` | A saved check, loaded from the API | yes |
+
+Drift guards: `tests/test_web_data.py` (OpenAPI file, dashboard data, gallery inputs and report validity) and the CI web job (types regenerated, typecheck, Vitest, production build).
+
 ## Configuration
 
 All runtime configuration comes from environment variables with the prefix `GROUNDCHECK_` (`groundcheck/config.py`, template in `.env.example`). Secrets are never committed. Safe defaults: **demo mode on** and no LLM key, so a fresh clone never spends money.
@@ -333,12 +365,12 @@ Verdicts are cached per (claim, source text) under `verdict:` + SHA-256 of the v
 4. **Rate limit** per client per minute; **concurrency cap** per process.
 5. **Cache** on (claim, source) pairs: a repeated check costs nothing.
 
-## Deployment (M0 state)
+## Deployment (state before M9)
 
 ```mermaid
 flowchart LR
     DEV["Developer laptop"] -->|docker compose up| STACK["api + postgres + redis"]
-    GH["GitHub push"] --> CI["GitHub Actions: ruff, mypy, pytest, docker build"]
+    GH["GitHub push"] --> CI["GitHub Actions: ruff, mypy, pytest, live backends, web (types, tsc, vitest, build), docker build"]
 ```
 
 Production hosting is decided in M9 ([ADR 0019](adr/0019-hosting.md)).

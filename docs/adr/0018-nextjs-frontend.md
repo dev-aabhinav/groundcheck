@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-13
-- **Milestone:** M0 (implemented in M7)
+- **Milestone:** M0 (implemented in M7; structure in ADR 0033)
 
 ## Context
 The UI needs interactive highlighting of claims, a click-to-inspect evidence panel, an evaluation dashboard with charts, and shareable pages for examples.

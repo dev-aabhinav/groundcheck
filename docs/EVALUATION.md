@@ -1,6 +1,6 @@
 # Evaluation
 
-How GroundCheck is measured: datasets, label mapping, splits, metrics, results and their limits. Every number here is generated from a `run.json` in `eval/results/` by `eval/results_table.py`; nothing is typed by hand.
+How GroundCheck is measured: datasets, label mapping, splits, metrics, results and their limits. Every number here is generated from a `run.json` in `eval/results/` by `eval/results_table.py`; nothing is typed by hand. The web app's evaluation page shows the test-split numbers, copied from the same files by `eval/build_dashboard.py` (checked by `tests/test_web_data.py`).
 
 GroundCheck checks whether claims are **supported by the given sources**. These evaluations measure exactly that question, never "is the claim true?".
 

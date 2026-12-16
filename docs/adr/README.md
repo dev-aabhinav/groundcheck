@@ -36,3 +36,4 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0030](0030-answer-report.md) | The answer report: per-source verdicts aggregated per claim, groundedness, weakest sources and rule-based fixes | accepted |
 | [0031](0031-url-fetching-policy.md) | Fetch only user-supplied URLs, politely and safely, with the standard library | accepted |
 | [0032](0032-api-backends-and-limits.md) | Redis and Postgres behind small interfaces with in-memory fallbacks; fixed-window rate limit, shared daily budget, concurrency cap | accepted |
+| [0033](0033-web-app-structure.md) | Web app: a thin client typed from OpenAPI; dashboard and gallery from generated, tested data files | accepted |

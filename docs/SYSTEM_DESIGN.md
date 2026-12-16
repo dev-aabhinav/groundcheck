@@ -89,4 +89,4 @@ Scaling path, in order: more cache hits (popular answers and the example gallery
 
 ## What is not built yet
 
-Example gallery and frontend (M7); error analysis (M8); hosting, TLS, alerting and load testing (M9). Memory use per process and throughput under concurrent load are not measured yet.
+Error analysis (M8); hosting, TLS, alerting and load testing (M9). Memory use per process and throughput under concurrent load are not measured yet.
