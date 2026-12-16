@@ -40,3 +40,7 @@ eval/extraction/candidates.jsonl
 
 # Small files derived from raw data (rebuild with eval/prepare_retrieval.py)
 data/derived/
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo
+web/.env.local
+web/test-results/
