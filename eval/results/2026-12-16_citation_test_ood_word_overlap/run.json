@@ -1,0 +1,116 @@
+{
+  "command": "uv run python eval/run_citation_eval.py --verifier word_overlap --split test_ood --confirm-test",
+  "data": {
+    "file": "attribution_bench/test_ood.jsonl",
+    "sha256": "90d8f5363cec90197f80b3e896dad17e091a108a5bf282c3d515d48c9a01a934",
+    "url": "https://huggingface.co/datasets/osunlp/AttributionBench/resolve/62569e644f4186606f54f742178a4517431b42e1/test_ood_all_subset_balanced.jsonl"
+  },
+  "dataset": "attribution_bench",
+  "date": "2026-12-16T13:08:19Z",
+  "git": {
+    "commit": "0bedd80bed47fef27d1ecdb7192a2890c23192eb",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.8148028854515414,
+      "ci_low": 0.7684680161470848,
+      "value": 0.7930011862396203
+    },
+    "bootstrap": {
+      "confidence": 0.95,
+      "resamples": 1000,
+      "seed": 0,
+      "unit": "group"
+    },
+    "by_subset": {
+      "AttrScore-GenSearch": {
+        "accuracy": 0.8024691358024691,
+        "estimated_citation_precision": 0.5370370370370371,
+        "macro_f1": 0.8021978021978022,
+        "n_examples": 162
+      },
+      "BEGIN": {
+        "accuracy": 0.8463302752293578,
+        "estimated_citation_precision": 0.6307339449541285,
+        "macro_f1": 0.8436581802223209,
+        "n_examples": 436
+      },
+      "HAGRID": {
+        "accuracy": 0.7702205882352942,
+        "estimated_citation_precision": 0.6801470588235294,
+        "macro_f1": 0.7625134459298996,
+        "n_examples": 1088
+      }
+    },
+    "cost_usd_per_1000_claims": 0.0,
+    "estimated_citation_precision": {
+      "ci_high": 0.6802121749459672,
+      "ci_low": 0.6256344500909718,
+      "value": 0.6536180308422301
+    },
+    "flag_f1": {
+      "ci_high": 0.783968206521739,
+      "ci_low": 0.7229357665208619,
+      "value": 0.7554309740714787
+    },
+    "flag_precision": {
+      "ci_high": 0.9456643704628834,
+      "ci_low": 0.8983627981591911,
+      "value": 0.922945205479452
+    },
+    "flag_recall": {
+      "ci_high": 0.6773117666531798,
+      "ci_low": 0.5971851992640285,
+      "value": 0.6393831553973903
+    },
+    "human_citation_precision": {
+      "ci_high": 0.5279022682754212,
+      "ci_low": 0.47173688109804696,
+      "value": 0.5
+    },
+    "latency_ms_per_claim": {
+      "mean": 0.039406603795012575,
+      "p50": 0.031840500014368445,
+      "p95": 0.0944959999742423
+    },
+    "macro_f1": {
+      "ci_high": 0.8109658079267739,
+      "ci_low": 0.762894871892988,
+      "value": 0.7879982633853537
+    },
+    "n_examples": 1686,
+    "n_groups": 1012,
+    "support_f1": {
+      "ci_high": 0.8411065327626447,
+      "ci_low": 0.7970217741935484,
+      "value": 0.8205655526992288
+    },
+    "support_precision": {
+      "ci_high": 0.7551424829709251,
+      "ci_low": 0.6920887162807625,
+      "value": 0.7241379310344828
+    },
+    "support_recall": {
+      "ci_high": 0.9623530887888405,
+      "ci_low": 0.9306523881215587,
+      "value": 0.9466192170818505
+    }
+  },
+  "split": "test_ood",
+  "verifier": {
+    "name": "word_overlap",
+    "params": {
+      "threshold": 0.45
+    },
+    "version": "1"
+  },
+  "wall_seconds": 0.073199
+}

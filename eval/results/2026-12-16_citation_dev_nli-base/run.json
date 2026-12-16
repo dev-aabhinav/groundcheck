@@ -1,0 +1,130 @@
+{
+  "command": "uv run python eval/run_citation_eval.py --verifier nli-base --split dev",
+  "data": {
+    "file": "attribution_bench/dev.jsonl",
+    "sha256": "a744d1f84e621015f7a7e1941c3fb3f0838be767645dfb2ec784efd3133ab7d6",
+    "url": "https://huggingface.co/datasets/osunlp/AttributionBench/resolve/62569e644f4186606f54f742178a4517431b42e1/dev_all_subset_balanced.jsonl"
+  },
+  "dataset": "attribution_bench",
+  "date": "2026-12-16T12:57:10Z",
+  "git": {
+    "commit": "27b6eddb48b75084b76aff7b462925a4ffab5245",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.7163988462834044,
+      "ci_low": 0.6517693246019517,
+      "value": 0.6836393989983306
+    },
+    "bootstrap": {
+      "confidence": 0.95,
+      "resamples": 1000,
+      "seed": 0,
+      "unit": "group"
+    },
+    "by_subset": {
+      "AttributedQA": {
+        "accuracy": 0.7297297297297297,
+        "estimated_citation_precision": 0.4189189189189189,
+        "macro_f1": 0.7279411764705882,
+        "n_examples": 74
+      },
+      "ExpertQA": {
+        "accuracy": 0.5851063829787234,
+        "estimated_citation_precision": 0.6851063829787234,
+        "macro_f1": 0.5703859260960668,
+        "n_examples": 470
+      },
+      "LFQA": {
+        "accuracy": 0.8090909090909091,
+        "estimated_citation_precision": 0.4909090909090909,
+        "macro_f1": 0.8090751301760477,
+        "n_examples": 110
+      },
+      "Stanford-GenSearch": {
+        "accuracy": 0.7371323529411765,
+        "estimated_citation_precision": 0.5349264705882353,
+        "macro_f1": 0.736811300008458,
+        "n_examples": 544
+      }
+    },
+    "cost_usd_per_1000_claims": 0.0,
+    "estimated_citation_precision": {
+      "ci_high": 0.6202338047296326,
+      "ci_low": 0.5419035077256017,
+      "value": 0.5826377295492488
+    },
+    "flag_f1": {
+      "ci_high": 0.6960947533515013,
+      "ci_low": 0.6094105294695843,
+      "value": 0.6551410373066424
+    },
+    "flag_precision": {
+      "ci_high": 0.7662611734793507,
+      "ci_low": 0.674508723683252,
+      "value": 0.72
+    },
+    "flag_recall": {
+      "ci_high": 0.6516479251001124,
+      "ci_low": 0.545301941719727,
+      "value": 0.6010016694490818
+    },
+    "human_citation_precision": {
+      "ci_high": 0.54146564792237,
+      "ci_low": 0.45539296128826606,
+      "value": 0.5
+    },
+    "latency_ms_per_claim": {
+      "mean": 167.73429933055039,
+      "p50": 181.24905149994675,
+      "p95": 336.6976453499942
+    },
+    "macro_f1": {
+      "ci_high": 0.7139019546184625,
+      "ci_low": 0.6480825085793636,
+      "value": 0.6814641192701293
+    },
+    "n_examples": 1198,
+    "n_groups": 331,
+    "support_f1": {
+      "ci_high": 0.7425190952189643,
+      "ci_low": 0.6712069867955012,
+      "value": 0.7077872012336162
+    },
+    "support_precision": {
+      "ci_high": 0.7070455529664075,
+      "ci_low": 0.6077572371980914,
+      "value": 0.6575931232091691
+    },
+    "support_recall": {
+      "ci_high": 0.8003424544276001,
+      "ci_low": 0.7291071794425625,
+      "value": 0.7662771285475793
+    }
+  },
+  "split": "dev",
+  "verifier": {
+    "name": "nli-base",
+    "params": {
+      "contradict_threshold": 0.85,
+      "mode": "concat",
+      "model": "nli-deberta-v3-base-int8",
+      "onnx_file": "onnx/model_quint8_avx2.onnx",
+      "ranker": "rerank:ms-marco-MiniLM-L6-v2(bm25)",
+      "repo": "cross-encoder/nli-deberta-v3-base",
+      "revision": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+      "support_threshold": 0.1,
+      "top_k": 5
+    },
+    "version": "1"
+  },
+  "wall_seconds": 200.968098
+}
