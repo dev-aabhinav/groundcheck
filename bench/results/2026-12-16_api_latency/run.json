@@ -1,0 +1,538 @@
+{
+ "date": "2026-12-16T13:38:37Z",
+ "benchmark": "api_latency",
+ "command": "uv run python bench/api_latency.py",
+ "git": {
+  "commit": "90e3cf65cbaad5fadb05c83086b17a9f2edb53b3",
+  "dirty": false
+ },
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cpus": 4,
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+ },
+ "verifier": {
+  "name": "nli-xsmall",
+  "version": "1",
+  "params": {
+   "model": "nli-deberta-v3-xsmall-int8",
+   "repo": "cross-encoder/nli-deberta-v3-xsmall",
+   "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+   "onnx_file": "onnx/model_quint8_avx2.onnx",
+   "mode": "concat",
+   "support_threshold": 0.05,
+   "contradict_threshold": 0.95,
+   "ranker": "rerank:ms-marco-MiniLM-L6-v2(bm25)",
+   "top_k": 5
+  }
+ },
+ "n_requests": 30,
+ "model_load_s": 1.6704616590000114,
+ "summary": {
+  "cold": {
+   "mean_s": 0.9446031318333856,
+   "p50_s": 0.8103893504999178,
+   "p95_s": 2.180232848000287,
+   "max_s": 2.9922479810002187,
+   "mean_claims": 5.1,
+   "mean_verifications": 15.3,
+   "mean_ms_per_verification": 61.738766786495795
+  },
+  "warm": {
+   "mean_s": 0.004519664599956741,
+   "p50_s": 0.00445223249994342,
+   "p95_s": 0.006917516999692452,
+   "max_s": 0.007860297999741306,
+   "mean_claims": 5.1,
+   "mean_verifications": 15.3,
+   "mean_ms_per_verification": 0.29540291502985233
+  }
+ },
+ "requests": {
+  "cold": [
+   {
+    "response_id": "11873",
+    "seconds": 1.8499232819999634,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "12234",
+    "seconds": 0.29010401700043076,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "12281",
+    "seconds": 0.5607525260002149,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "12286",
+    "seconds": 0.3311764019999828,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "12607",
+    "seconds": 0.11886763799975597,
+    "claims": 1,
+    "sources": 3,
+    "verifications": 3,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13172",
+    "seconds": 0.7829940639999222,
+    "claims": 2,
+    "sources": 3,
+    "verifications": 6,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13174",
+    "seconds": 2.9922479810002187,
+    "claims": 15,
+    "sources": 3,
+    "verifications": 45,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13236",
+    "seconds": 1.1233136060000106,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13282",
+    "seconds": 0.40119638199985275,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13481",
+    "seconds": 0.6864332789996297,
+    "claims": 8,
+    "sources": 3,
+    "verifications": 24,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13663",
+    "seconds": 0.35881067000036637,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13800",
+    "seconds": 0.4527501170000505,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13869",
+    "seconds": 1.0697765159998198,
+    "claims": 12,
+    "sources": 3,
+    "verifications": 36,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13873",
+    "seconds": 0.42970417500009717,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "13962",
+    "seconds": 1.3674334040001668,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14093",
+    "seconds": 0.513257903000067,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14195",
+    "seconds": 0.2467634879999423,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14203",
+    "seconds": 0.19402486400031194,
+    "claims": 1,
+    "sources": 3,
+    "verifications": 3,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14225",
+    "seconds": 1.4915020480002568,
+    "claims": 8,
+    "sources": 3,
+    "verifications": 24,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14383",
+    "seconds": 0.9990223310001056,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14406",
+    "seconds": 1.016532567000013,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14409",
+    "seconds": 1.1763149389998944,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14481",
+    "seconds": 1.2329088510000474,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "14646",
+    "seconds": 0.28694122300021263,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "15366",
+    "seconds": 0.8377846369999133,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "15412",
+    "seconds": 0.19476235799993447,
+    "claims": 2,
+    "sources": 3,
+    "verifications": 6,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "15437",
+    "seconds": 1.9659342899999501,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "15515",
+    "seconds": 1.201337545000115,
+    "claims": 7,
+    "sources": 3,
+    "verifications": 21,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "15560",
+    "seconds": 2.180232848000287,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 0
+   },
+   {
+    "response_id": "15592",
+    "seconds": 1.985290004000035,
+    "claims": 8,
+    "sources": 3,
+    "verifications": 24,
+    "cache_hits": 0
+   }
+  ],
+  "warm": [
+   {
+    "response_id": "11873",
+    "seconds": 0.004981581000265578,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 18
+   },
+   {
+    "response_id": "12234",
+    "seconds": 0.006230282000160514,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 9
+   },
+   {
+    "response_id": "12281",
+    "seconds": 0.007860297999741306,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 15
+   },
+   {
+    "response_id": "12286",
+    "seconds": 0.006917516999692452,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 9
+   },
+   {
+    "response_id": "12607",
+    "seconds": 0.0029068230001030315,
+    "claims": 1,
+    "sources": 3,
+    "verifications": 3,
+    "cache_hits": 3
+   },
+   {
+    "response_id": "13172",
+    "seconds": 0.0027328910000505857,
+    "claims": 2,
+    "sources": 3,
+    "verifications": 6,
+    "cache_hits": 6
+   },
+   {
+    "response_id": "13174",
+    "seconds": 0.004081323000264092,
+    "claims": 15,
+    "sources": 3,
+    "verifications": 45,
+    "cache_hits": 45
+   },
+   {
+    "response_id": "13236",
+    "seconds": 0.0031871699998191616,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 18
+   },
+   {
+    "response_id": "13282",
+    "seconds": 0.002933660999588028,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 12
+   },
+   {
+    "response_id": "13481",
+    "seconds": 0.003432552000049327,
+    "claims": 8,
+    "sources": 3,
+    "verifications": 24,
+    "cache_hits": 24
+   },
+   {
+    "response_id": "13663",
+    "seconds": 0.003376959999968676,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 9
+   },
+   {
+    "response_id": "13800",
+    "seconds": 0.004446852999990369,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 12
+   },
+   {
+    "response_id": "13869",
+    "seconds": 0.0058897710000564985,
+    "claims": 12,
+    "sources": 3,
+    "verifications": 36,
+    "cache_hits": 36
+   },
+   {
+    "response_id": "13873",
+    "seconds": 0.004269586999726016,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 12
+   },
+   {
+    "response_id": "13962",
+    "seconds": 0.0047545200000058685,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 18
+   },
+   {
+    "response_id": "14093",
+    "seconds": 0.004610012999819446,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 12
+   },
+   {
+    "response_id": "14195",
+    "seconds": 0.004122365000057471,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 9
+   },
+   {
+    "response_id": "14203",
+    "seconds": 0.004071407999617804,
+    "claims": 1,
+    "sources": 3,
+    "verifications": 3,
+    "cache_hits": 3
+   },
+   {
+    "response_id": "14225",
+    "seconds": 0.004822047999823553,
+    "claims": 8,
+    "sources": 3,
+    "verifications": 24,
+    "cache_hits": 24
+   },
+   {
+    "response_id": "14383",
+    "seconds": 0.004583215000366181,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 12
+   },
+   {
+    "response_id": "14406",
+    "seconds": 0.0044389830000000075,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 15
+   },
+   {
+    "response_id": "14409",
+    "seconds": 0.004807879000054527,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 18
+   },
+   {
+    "response_id": "14481",
+    "seconds": 0.00441667499990217,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 15
+   },
+   {
+    "response_id": "14646",
+    "seconds": 0.003982033000283991,
+    "claims": 3,
+    "sources": 3,
+    "verifications": 9,
+    "cache_hits": 9
+   },
+   {
+    "response_id": "15366",
+    "seconds": 0.005027011000038328,
+    "claims": 6,
+    "sources": 3,
+    "verifications": 18,
+    "cache_hits": 18
+   },
+   {
+    "response_id": "15412",
+    "seconds": 0.0041995409997070965,
+    "claims": 2,
+    "sources": 3,
+    "verifications": 6,
+    "cache_hits": 6
+   },
+   {
+    "response_id": "15437",
+    "seconds": 0.00454714099987541,
+    "claims": 4,
+    "sources": 3,
+    "verifications": 12,
+    "cache_hits": 12
+   },
+   {
+    "response_id": "15515",
+    "seconds": 0.004685567999786144,
+    "claims": 7,
+    "sources": 3,
+    "verifications": 21,
+    "cache_hits": 21
+   },
+   {
+    "response_id": "15560",
+    "seconds": 0.004816656999992119,
+    "claims": 5,
+    "sources": 3,
+    "verifications": 15,
+    "cache_hits": 15
+   },
+   {
+    "response_id": "15592",
+    "seconds": 0.004457611999896471,
+    "claims": 8,
+    "sources": 3,
+    "verifications": 24,
+    "cache_hits": 24
+   }
+  ]
+ }
+}
