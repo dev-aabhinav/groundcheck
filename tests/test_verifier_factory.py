@@ -32,6 +32,12 @@ def test_constants_match_the_recorded_dev_tuning() -> None:
         }
         for name, c in factory.NLI_CONFIGS.items()
     }
+    # The citation check reuses the default verifier; its own dev tuning kept
+    # the default threshold, so the two must agree.
+    citation = json.loads((CONFIGS / "citation.json").read_text())
+    assert citation["base_verifier"] == factory.DEFAULT_NLI
+    default = factory.NLI_CONFIGS[factory.DEFAULT_NLI]
+    assert citation["support_threshold"] == default.support_threshold
 
 
 def test_baselines_need_no_models(tmp_path: Path) -> None:

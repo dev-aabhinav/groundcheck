@@ -1,0 +1,12 @@
+{
+  "base_verifier": "nli-xsmall",
+  "check": "citation",
+  "command": "uv run python eval/tune_citation.py",
+  "date": "2026-12-16",
+  "objective": "macro-F1 of supports / does not support on AttributionBench dev",
+  "run": "eval/results/2026-12-16_tuning_citation_dev",
+  "support_threshold": 0.05,
+  "tuned_on": [
+    "attribution_bench/dev"
+  ]
+}
