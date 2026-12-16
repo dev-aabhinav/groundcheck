@@ -61,6 +61,32 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest tests/test_backends.py
 
+  web:
+    # The Next.js app: generated types are current, types check, tests pass,
+    # and a production build succeeds.
+    name: Web app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # npm ci installs exactly what package-lock.json says, like uv sync --locked.
+      - run: npm ci
+      # Regenerate the TypeScript API types from web/openapi.json; if that changes
+      # the committed file, someone changed the API without updating the types.
+      - run: npm run gen:types && git diff --exit-code src/lib/api-schema.ts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
   docker:
     name: Build API image
     runs-on: ubuntu-latest
