@@ -1,0 +1,135 @@
+{
+  "categories": {
+    "evidence_not_selected": "the supporting text exists but retrieval did not select it",
+    "label_questionable": "the developer would not call this claim supported by the passages",
+    "list_fragment": "a bullet item with no subject or verb",
+    "meta_statement": "a sentence about the task or the passages, not about the world",
+    "multi_passage_inference": "the claim is supported only by combining two or more passages",
+    "paraphrase": "one passage says it in other words, but the model gives low entailment",
+    "structured_source": "the facts are JSON fields (name, stars, address), not sentences",
+    "summary_or_judgement": "an overall verdict or generalisation drawn from many sentences"
+  },
+  "description": "Hand labels by the developer (judgement, not ground truth) for a random sample of 'other' misses from eval/error_analysis.py (seed 0). Read the claim and the five selected passages, then chose one label.",
+  "labels": {
+    "11170:10": {
+      "category": "evidence_not_selected",
+      "note": "The wait-time complaint is not among the selected passages."
+    },
+    "11679:6": {
+      "category": "multi_passage_inference",
+      "note": "Gluten-free tortillas and menu labelling are in two passages."
+    },
+    "12281:4": {
+      "category": "meta_statement",
+      "note": "Statement about the answerer's own ability."
+    },
+    "12607:0": {
+      "category": "meta_statement",
+      "note": "'Unable to answer based on given passages'."
+    },
+    "1306:4": {
+      "category": "multi_passage_inference",
+      "note": "Clemency denial and Australia's appeals are in separate passages."
+    },
+    "13481:4": {
+      "category": "paraphrase",
+      "note": "'evenly spaced and not stacked' in one passage."
+    },
+    "13663:2": {
+      "category": "meta_statement",
+      "note": "Statement about what the passages contain."
+    },
+    "15560:3": {
+      "category": "label_questionable",
+      "note": "Troubleshooting advice not stated in the passages."
+    },
+    "15771:11": {
+      "category": "meta_statement",
+      "note": "'Unable to answer based on given passages' is about the task, not the world."
+    },
+    "17500:1": {
+      "category": "label_questionable",
+      "note": "Passage says 'on top of onions and carrots', claim says 'bottom of the slow cooker'."
+    },
+    "17650:7": {
+      "category": "list_fragment",
+      "note": "Bullet item with no verb; the same words appear in one passage."
+    },
+    "17735:8": {
+      "category": "meta_statement",
+      "note": "'Repeat steps 1-4 as needed' is an instruction, not a factual claim."
+    },
+    "2117:7": {
+      "category": "multi_passage_inference",
+      "note": "Remorse and critics' doubts are spread over several passages."
+    },
+    "2301:4": {
+      "category": "multi_passage_inference",
+      "note": "Link to abortion and death penalty cases needs inference from one passage plus context."
+    },
+    "2391:0": {
+      "category": "multi_passage_inference",
+      "note": "Name, age, 36 hours and magnitude come from three passages."
+    },
+    "2989:11": {
+      "category": "summary_or_judgement",
+      "note": "Interpretation of the article's theme."
+    },
+    "3958:3": {
+      "category": "paraphrase",
+      "note": "'unable to locate her remains' in one passage."
+    },
+    "4283:3": {
+      "category": "paraphrase",
+      "note": "One passage says the same thing in other words ('visible presence')."
+    },
+    "5572:3": {
+      "category": "multi_passage_inference",
+      "note": "Needs two passages: younger sisters shown, Michelle and Jim Bob present."
+    },
+    "6129:2": {
+      "category": "structured_source",
+      "note": "Star rating is a JSON field; 'mixed reviews' is a judgement."
+    },
+    "6188:8": {
+      "category": "summary_or_judgement",
+      "note": "Overall verdict on the restaurant, built from several reviews."
+    },
+    "6462:4": {
+      "category": "summary_or_judgement",
+      "note": "'Multiple customers praised' generalises from one review."
+    },
+    "7934:5": {
+      "category": "structured_source",
+      "note": "Rating is a JSON field; praise is in a review text."
+    },
+    "7988:5": {
+      "category": "summary_or_judgement",
+      "note": "'Mixed reviews' summarises many reviews."
+    },
+    "8118:0": {
+      "category": "structured_source",
+      "note": "Name and address are JSON fields."
+    },
+    "8951:0": {
+      "category": "structured_source",
+      "note": "Name and city are JSON fields; 'highly-rated' is a judgement."
+    },
+    "8:1": {
+      "category": "multi_passage_inference",
+      "note": "'No foul play' and 'autopsy' are in two different passages."
+    },
+    "9623:2": {
+      "category": "multi_passage_inference",
+      "note": "Three dishes praised in three different reviews."
+    },
+    "9930:7": {
+      "category": "multi_passage_inference",
+      "note": "Defective toy and failed return are in separate passages."
+    },
+    "9955:13": {
+      "category": "multi_passage_inference",
+      "note": "Drive-thru and burnt items in two reviews; half the passages are JSON punctuation."
+    }
+  }
+}
