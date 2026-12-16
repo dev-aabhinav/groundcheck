@@ -13,7 +13,7 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M5 (citation check and source credibility). The NLI verifier is the measured default: strong on FEVER-style claims, no better than the word-overlap baseline on real AI answers (RAGTruth). The citation check verifies each cited source on its own; on AttributionBench it agrees with human judges about two times in three, and it is not better than word overlap out of distribution. Source credibility is an explainable rule-based score, precise but low-coverage on real URLs. The LLM judge, cascade and LLM claim extractor are built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
+> **Status:** milestone M6 (API). `POST /check` returns a full report for an answer and up to 5 sources (text or URLs): verdicts with quotes, citation statuses, credibility per source, groundedness, weakest sources and suggested fixes, with caching, rate limits, a daily spend cap, demo mode and shareable saved checks. On real AI answers a check takes 0.94 s on average with an empty cache (CPU only). The NLI verifier is the measured default: strong on FEVER-style claims, no better than the word-overlap baseline on RAGTruth; the citation check agrees with human judges about two times in three on AttributionBench. The LLM judge, cascade and LLM claim extractor are built but not measured yet (no paid API calls approved). The web app comes in M7; the live demo and demo GIF in M9.
 
 ## Results
 
@@ -68,6 +68,8 @@ The default under-estimates how many citations hold up, so the product reports c
 
 **Source credibility** (site-type rules on 60 real URLs labelled by hand, test, run once; see [docs/CREDIBILITY.md](docs/CREDIBILITY.md)): accuracy 0.783 [0.683, 0.883]; when the rules name a type they matched the label 14 times out of 14, but they named one for only 23% of URLs ([run](eval/results/2026-12-16_credibility_test/summary.md)). The score describes the *kind* of source, never whether a publisher is right.
 
+**API latency** (`POST /check` in-process on 30 real RAGTruth QA answers, 5.1 claims × 3 sources on average, CPU only; [run](bench/results/2026-12-16_api_latency/summary.md)): mean 0.94 s, p95 2.18 s with an empty cache; 0.01 s when cached.
+
 ## How it works
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for components, pipeline stages and data models, and [docs/adr/](docs/adr/README.md) for every design decision with the alternatives considered.
@@ -101,7 +103,11 @@ With Docker Compose (API + Postgres + Redis):
 cp .env.example .env         # optional; safe defaults are used without it
 docker compose up --build
 curl http://localhost:8000/health
+curl -s -X POST http://localhost:8000/check -H 'content-type: application/json' \
+  -d '{"answer": "The Eiffel Tower is in Paris. [1]", "sources": [{"text": "The Eiffel Tower is a wrought-iron lattice tower in Paris, France."}]}'
 ```
+
+API reference: [docs/API.md](docs/API.md) · design and capacity: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) · operations: [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 Evaluation (downloads ~130 MB of pinned, checksum-verified data into `data/raw/`):
 
@@ -122,10 +128,10 @@ Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (str
 | `api/` | FastAPI application |
 | `tests/` | Unit tests |
 | `eval/` | Evaluation scripts, frozen split manifests, tuned configs and versioned results |
-| `bench/` | Latency and cost benchmarks *(M4/M6)* |
+| `bench/` | Latency benchmarks with saved results |
 | `web/` | Next.js frontend *(M7)* |
 | `deploy/` | Dockerfiles and deployment config |
-| `docs/` | Architecture, evaluation, credibility, ADRs and other docs |
+| `docs/` | Architecture, system design, API, runbook, evaluation, credibility, ADRs |
 
 ## Limitations
 

@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-13
-- **Milestone:** M0 (implemented in M6)
+- **Milestone:** M0 (implemented in M6: `api/backends.py`, table `checks`; fallbacks and retention in ADR 0032)
 
 ## Context
 Users can share a completed check by link, and the dashboard lists evaluation runs. Both need durable storage with simple relational queries (checks → claims → verdicts).

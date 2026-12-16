@@ -33,3 +33,6 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0027](0027-default-verifier-and-cascade.md) | Default verifier is DeBERTa-v3 xsmall NLI (int8, passages read together); the LLM cascade stays off until measured | accepted |
 | [0028](0028-citation-check.md) | Check each cited source on its own with the default verifier; measure on AttributionBench | accepted |
 | [0029](0029-explainable-credibility-score.md) | Source credibility is an additive score from published rules, with every reason shown | accepted |
+| [0030](0030-answer-report.md) | The answer report: per-source verdicts aggregated per claim, groundedness, weakest sources and rule-based fixes | accepted |
+| [0031](0031-url-fetching-policy.md) | Fetch only user-supplied URLs, politely and safely, with the standard library | accepted |
+| [0032](0032-api-backends-and-limits.md) | Redis and Postgres behind small interfaces with in-memory fallbacks; fixed-window rate limit, shared daily budget, concurrency cap | accepted |

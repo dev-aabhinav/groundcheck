@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-13
-- **Milestone:** M0 (implemented in M6)
+- **Milestone:** M0 (implemented in M6: `groundcheck/verifiers/cache.py`, `api/backends.py`; fallbacks in ADR 0032)
 
 ## Context
 The same claim–passage pairs recur (example gallery, repeated checks, popular answers). Re-running the NLI model or, worse, a paid LLM call for an identical pair wastes time and money.

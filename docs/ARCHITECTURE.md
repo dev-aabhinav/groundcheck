@@ -72,6 +72,7 @@ flowchart TD
 | Retrieval | claim, passages | top-5 passages | BM25 top 20 → cross-encoder re-rank; hybrid with embeddings available ([0026](adr/0026-default-retrieval-configuration.md), [0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
 | Verification | claim, top-5 passages | `Verdict` (`VerifierResult` inside the library) | NLI (DeBERTa-v3 xsmall int8, passages read together); LLM judge cascade only with key + approval ([0027](adr/0027-default-verifier-and-cascade.md), [0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
 | Citation check | claims with cited ids, sources | status per claim, citation precision/recall | each claim verified against each source alone with the default verifier ([0028](adr/0028-citation-check.md)) |
+| Answer report | verdicts, statuses, credibility | groundedness, weakest sources, fixes, disclaimers | rules over per-source verdicts ([0030](adr/0030-answer-report.md)) |
 | Credibility | source URL, text, citation results | score 0–100, level, reasons, disclaimer | additive points from site-type rules, satire list, text signals, agreement ([0029](adr/0029-explainable-credibility-score.md), [CREDIBILITY.md](CREDIBILITY.md)) |
 
 ## Data models
@@ -275,49 +276,62 @@ flowchart LR
 
 The score describes the kind of source only; the disclaimer is part of every score object. Every weight and list: [CREDIBILITY.md](CREDIBILITY.md).
 
-## Life of a check request *(planned, M6)*
+## Life of a check request (M6)
 
 ```mermaid
 sequenceDiagram
-    participant U as User / web app
-    participant A as API
+    participant U as Client
+    participant A as API (api/main.py)
     participant R as Redis
-    participant L as Library
-    participant M as LLM API
+    participant W as Web pages
+    participant L as Library (groundcheck/pipeline.py)
     participant P as Postgres
     U->>A: POST /check {answer, sources}
-    A->>R: rate limit + budget check
-    A->>L: extract claims, chunk sources
-    L->>L: retrieve evidence per claim
-    loop each claim–passage pair
+    A->>R: rate limit (INCR + EXPIRE)
+    opt source given as URL only
+        A->>W: robots.txt, then the page (parallel, per-host spacing)
+    end
+    A->>A: wait for a CPU slot (semaphore)
+    A->>L: Checker.check(answer, sources)
+    L->>L: extract claims (rules, or LLM in paid mode)
+    loop each claim × each source
         L->>R: cached verdict?
-        alt cache miss
-            L->>L: NLI model
-            opt NLI unsure and budget left
-                L->>M: LLM judge (structured JSON)
-            end
-            L->>R: store verdict
+        alt miss
+            L->>L: evidence selection + NLI (LLM judge if unsure, paid mode only)
+            L->>R: store verdict (TTL)
         end
     end
-    L->>L: citation check + credibility + report
-    A->>P: save check
-    A-->>U: report JSON
+    L->>L: aggregate verdicts, citation statuses, credibility, weakest sources, fixes
+    A->>R: add LLM spend (paid mode)
+    A->>P: save check (answer + report JSONB)
+    A-->>U: {id, report}
 ```
+
+| Module | Responsibility |
+|---|---|
+| `api/main.py` | App factory, endpoints, rate limit, URL loading, concurrency slots, paid/free pipeline choice |
+| `api/schemas.py` | Request/response bodies and limits |
+| `api/backends.py` | Cache, rate limiter, spend ledger, check store: Redis/Postgres or in-memory ([ADR 0032](adr/0032-api-backends-and-limits.md)) |
+| `groundcheck/pipeline.py` | `Checker`: claims → per-source verification → report; aggregation, weakest sources, fixes ([ADR 0030](adr/0030-answer-report.md)) |
+| `groundcheck/report.py` | Report data models and disclaimers |
+| `groundcheck/verifiers/cache.py` | `CachingVerifier`, cache key, in-memory LRU |
+| `groundcheck/fetch.py` | Polite, SSRF-safe fetching and HTML-to-text ([ADR 0031](adr/0031-url-fetching-policy.md)) |
 
 ## Configuration
 
 All runtime configuration comes from environment variables with the prefix `GROUNDCHECK_` (`groundcheck/config.py`, template in `.env.example`). Secrets are never committed. Safe defaults: **demo mode on** and no LLM key, so a fresh clone never spends money.
 
-## Caching *(planned, M6)*
+## Caching (M6)
 
-Cache key = hash(verifier name + version, normalised claim, passage text). Including the version means a model upgrade never serves stale verdicts. See [ADR 0015](adr/0015-redis-for-caching.md).
+Verdicts are cached per (claim, source text) under `verdict:` + SHA-256 of the verifier's name, version and params, the claim and the evidence ([ADR 0015](adr/0015-redis-for-caching.md)). A version or setting change gives new keys, so stale verdicts are never served. Degraded results (a stage fell back) are not cached. Cache errors never fail a check. TTL 7 days. Redis when available, else an in-process LRU of 10,000 entries.
 
-## Cost controls *(planned, M6)*
+## Cost controls (M6)
 
-1. Demo mode (prepared examples, no paid calls) is the default.
-2. Cascade: the LLM judge only sees claims the NLI model is unsure about.
-3. Per-user rate limit and a global daily budget cap in USD, both enforced before any paid call.
-4. Cache on claim–passage pairs.
+1. **Demo mode on by default:** no paid calls; rules + local NLI.
+2. **Paid mode** needs a key *and* demo mode off; the LLM judge only sees claims the NLI model is unsure about (cascade).
+3. **Daily cap** shared through Redis; each request's client is capped at what is left; the ledger fails closed.
+4. **Rate limit** per client per minute; **concurrency cap** per process.
+5. **Cache** on (claim, source) pairs: a repeated check costs nothing.
 
 ## Deployment (M0 state)
 
