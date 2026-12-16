@@ -33,6 +33,7 @@ VERIFIERS: list[Row] = [
     ("majority", "Majority class", False),
     ("word_overlap", "Word overlap (baseline)", False),
     ("nli-xsmall", "NLI xsmall int8 (default)", True),
+    ("nli-xsmall-hybrid", "NLI xsmall int8, hybrid reading (opt-in, M8)", False),
     ("nli-small", "NLI small int8", False),
     ("nli-base", "NLI base int8", False),
 ]
