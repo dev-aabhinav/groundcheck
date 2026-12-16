@@ -13,7 +13,7 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M4 (verifiers). The NLI verifier is measured and is the default: strong on FEVER-style claims, no better than the word-overlap baseline on real AI answers (RAGTruth). The LLM judge and cascade are built but not measured yet (no paid API calls approved). The LLM claim extractor is built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
+> **Status:** milestone M5 (citation check and source credibility). The NLI verifier is the measured default: strong on FEVER-style claims, no better than the word-overlap baseline on real AI answers (RAGTruth). The citation check verifies each cited source on its own; on AttributionBench it agrees with human judges about two times in three, and it is not better than word overlap out of distribution. Source credibility is an explainable rule-based score, precise but low-coverage on real URLs. The LLM judge, cascade and LLM claim extractor are built but not measured yet (no paid API calls approved). The live demo and demo GIF will appear here in M9.
 
 ## Results
 
@@ -55,6 +55,18 @@ The rule-based baseline picks the right sentences but keeps about two facts per 
 | test | hybrid-rerank | 1332 | 0.807 [0.785, 0.828] | 0.967 [0.957, 0.976] | 0.995 [0.991, 0.998] | 0.933 [0.922, 0.945] | 0.878 [0.863, 0.892] | 577 / 868 ms | [2026-12-13_retrieval_test_hybrid-rerank](eval/results/2026-12-13_retrieval_test_hybrid-rerank/summary.md) |
 
 The default is `bm25-rerank`: tied with `hybrid-rerank` on hit@5 (paired difference +0.002 [+0.000, +0.004]) at under a quarter of the latency. FEVER claims reuse their evidence's words, which favours keyword search; retrieval on real AI answers is not measured yet.
+
+**Citation check** (AttributionBench: does the text cited for a claim support it? Macro-F1 with 95% CI; see [docs/EVALUATION.md](docs/EVALUATION.md#citation-check-m5) and [ADR 0028](docs/adr/0028-citation-check.md)):
+
+| Verifier | test (1,610) | test_ood (1,686) | Estimated citation precision, test (human: 0.500) | Latency per citation |
+|---|---|---|---|---|
+| word overlap | 0.636 [0.608, 0.663] | 0.788 [0.763, 0.811] | 0.648 | 0.1 ms |
+| nli-xsmall (default) | 0.668 [0.640, 0.695] | 0.752 [0.729, 0.774] | 0.377 | 118 ms |
+| nli-base | 0.654 [0.624, 0.682] | 0.760 [0.738, 0.783] | 0.571 | 168 ms |
+
+The default under-estimates how many citations hold up, so the product reports citation precision as an estimate. Runs: `eval/results/2026-12-16_citation_*`.
+
+**Source credibility** (site-type rules on 60 real URLs labelled by hand, test, run once; see [docs/CREDIBILITY.md](docs/CREDIBILITY.md)): accuracy 0.783 [0.683, 0.883]; when the rules name a type they matched the label 14 times out of 14, but they named one for only 23% of URLs ([run](eval/results/2026-12-16_credibility_test/summary.md)). The score describes the *kind* of source, never whether a publisher is right.
 
 ## How it works
 
@@ -113,7 +125,7 @@ Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (str
 | `bench/` | Latency and cost benchmarks *(M4/M6)* |
 | `web/` | Next.js frontend *(M7)* |
 | `deploy/` | Dockerfiles and deployment config |
-| `docs/` | Architecture, ADRs and other docs |
+| `docs/` | Architecture, evaluation, credibility, ADRs and other docs |
 
 ## Limitations
 

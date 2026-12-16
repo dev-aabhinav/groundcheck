@@ -71,8 +71,8 @@ flowchart TD
 | Chunking | `Source` | `Passage` list with spans | one sentence per passage, title used for searching ([0024](adr/0024-retrieval-benchmark.md)) |
 | Retrieval | claim, passages | top-5 passages | BM25 top 20 → cross-encoder re-rank; hybrid with embeddings available ([0026](adr/0026-default-retrieval-configuration.md), [0009](adr/0009-bm25s-for-keyword-search.md), [0010](adr/0010-sentence-transformers-embeddings.md), [0011](adr/0011-cross-encoder-reranking.md), [0014](adr/0014-in-memory-vector-search.md)) |
 | Verification | claim, top-5 passages | `Verdict` (`VerifierResult` inside the library) | NLI (DeBERTa-v3 xsmall int8, passages read together); LLM judge cascade only with key + approval ([0027](adr/0027-default-verifier-and-cascade.md), [0012](adr/0012-nli-verifier-deberta-onnx.md), [0013](adr/0013-llm-judge-provider.md)) |
-| Citation check | claims, verdicts, citations | citation precision/recall | M5 |
-| Credibility | source | score + reasons | M5 |
+| Citation check | claims with cited ids, sources | status per claim, citation precision/recall | each claim verified against each source alone with the default verifier ([0028](adr/0028-citation-check.md)) |
+| Credibility | source URL, text, citation results | score 0–100, level, reasons, disclaimer | additive points from site-type rules, satire list, text signals, agreement ([0029](adr/0029-explainable-credibility-score.md), [CREDIBILITY.md](CREDIBILITY.md)) |
 
 ## Data models
 
@@ -230,6 +230,50 @@ flowchart LR
 | `groundcheck/verifiers/factory.py` | Names → verifiers with the dev-tuned settings; checked against `eval/configs/` by a test |
 
 **Default (ADR 0027):** NLI alone (`nli-xsmall`). The cascade is built and tested but is used only when an API key is set and demo mode is off, which needs the owner's approval (ADR 0013).
+
+## Citation check (M5)
+
+For each claim, the verifier reads each source **on its own**, so "the cited source supports it" can be told apart from "some other source does".
+
+```mermaid
+flowchart LR
+    C["claim + cited ids"] --> L["for each source:<br/>verify(claim, [source text])"]
+    S[sources] --> L
+    L --> T{"cited source supports?<br/>other source supports?"}
+    T --> ST["status: correct / wrong_source /<br/>unsupported / uncited_supported /<br/>uncited_unsupported"]
+    ST --> R["CitationReport<br/>citation precision, citation recall"]
+```
+
+| Module | Responsibility |
+|---|---|
+| `groundcheck/citation_check.py` | `check_claim`, `check_citations`: verdict per (claim, source), statuses, answer-level precision and recall (`None` when undefined); cited sources that contradict listed separately |
+| `groundcheck/evaluation/citation.py` | Binary metrics on AttributionBench: support/flag precision and recall, macro-F1, estimated vs human citation precision |
+| `groundcheck/evaluation/datasets/attribution_bench.py` | Loads the pinned AttributionBench splits |
+
+Cost: claims × sources verifier calls, so M6 caps sources per request. The verifier is the M4 default; the threshold tuning on AttributionBench dev kept it unchanged.
+
+## Source credibility (M5)
+
+```mermaid
+flowchart LR
+    U[URL] --> D["domains.classify<br/>site type + rule"]
+    X[page text] --> G["signals<br/>satire cues, byline, date"]
+    CR[citation report] --> A["agreement<br/>other sites supporting the same claims"]
+    D --> SC["scorer.score_source<br/>50 + points, clamp, level"]
+    G --> SC
+    A --> SC
+    SC --> O["CredibilityScore<br/>score, level, reasons, disclaimer"]
+```
+
+| Module | Responsibility |
+|---|---|
+| `groundcheck/credibility/domains.py` | Host parsing, label-aligned domain matching, registrable domain, ordered site-type rules |
+| `groundcheck/credibility/data/` | Vendored OpenSources satire list (LGPL-3.0) with licence and notice |
+| `groundcheck/credibility/signals.py` | Satire self-descriptions, byline, date (regex, matched text returned) |
+| `groundcheck/credibility/scorer.py` | Weights, `score_source`, `agreement`, levels, `DISCLAIMER` |
+| `groundcheck/evaluation/credibility.py` | Accuracy, coverage, precision when asserting, level accuracy |
+
+The score describes the kind of source only; the disclaimer is part of every score object. Every weight and list: [CREDIBILITY.md](CREDIBILITY.md).
 
 ## Life of a check request *(planned, M6)*
 

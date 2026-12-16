@@ -31,3 +31,5 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0025](0025-onnx-runtime-instead-of-pytorch.md) | Run embedding and cross-encoder models with ONNX Runtime, not PyTorch | accepted |
 | [0026](0026-default-retrieval-configuration.md) | Default retrieval is BM25 with cross-encoder re-ranking, top 5 passages per claim | accepted |
 | [0027](0027-default-verifier-and-cascade.md) | Default verifier is DeBERTa-v3 xsmall NLI (int8, passages read together); the LLM cascade stays off until measured | accepted |
+| [0028](0028-citation-check.md) | Check each cited source on its own with the default verifier; measure on AttributionBench | accepted |
+| [0029](0029-explainable-credibility-score.md) | Source credibility is an additive score from published rules, with every reason shown | accepted |

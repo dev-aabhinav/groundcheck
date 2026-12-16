@@ -8,6 +8,9 @@ Full methodology and results: [docs/EVALUATION.md](../docs/EVALUATION.md).
 | `run_eval.py` | Evaluate one verifier (built by `groundcheck/verifiers/factory.py`) on one split; writes `results/<date>_<dataset>_<split>_<verifier>/` |
 | `tune_word_overlap.py` | Choose the baseline's threshold on the dev splits only |
 | `tune_nli.py` | Choose the NLI model, precision, reading mode, thresholds and cascade threshold on dev by a fixed rule; writes `configs/nli.json` and a `results/<date>_tuning_nli_dev/` folder |
+| `tune_citation.py` | Tune the citation check's support threshold on AttributionBench dev by a fixed rule; writes `configs/citation.json` and `results/<date>_tuning_citation_dev/` |
+| `run_citation_eval.py` | Score a verifier on AttributionBench (does the cited text support the claim?); downloads the pinned data on first use; writes `results/<date>_citation_<split>_<verifier>/` |
+| `run_credibility_eval.py` | Score the site-type rules on the hand-labelled credibility set; writes `results/<date>_credibility_<split>/` |
 | `show_errors.py` | Print misclassified examples from a (dev) run for error analysis |
 | `sample_extraction.py` | Draw the 18 answers for the extraction gold set; `--check` confirms `extraction/gold.jsonl` still matches |
 | `run_extraction_eval.py` | Score a claim extractor on the gold set; writes `results/<date>_extraction_<split>_<extractor>/` |
@@ -18,6 +21,7 @@ Full methodology and results: [docs/EVALUATION.md](../docs/EVALUATION.md).
 | `common.py` | Paths, seed and split sizes shared by the scripts |
 | `splits/` | Frozen manifests (`*.jsonl`) and their build statistics (`*.meta.json`) |
 | `extraction/` | Hand-labelled claim-extraction gold set, guidelines and licence note |
+| `credibility/` | Hand-labelled credibility set (real URLs with site types), guidelines and sampling notes |
 | `configs/` | Settings tuned on dev, read by `run_eval.py` |
 | `results/` | One folder per run: `run.json`, `predictions.jsonl`, `summary.md` |
 

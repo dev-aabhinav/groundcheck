@@ -49,10 +49,11 @@ sequenceDiagram
 |---|---|---|---|---|
 | FEVER, gold-evidence version | Claims written about Wikipedia by crowd workers, labelled SUPPORTS / REFUTES / NOT ENOUGH INFO with evidence sentences (Thorne et al., 2018). For NOT ENOUGH INFO claims, this version (Atanasova et al., 2020) adds sentences retrieved by the Papelo FEVER system (Malon, 2018). | [copenlu/fever_gold_evidence](https://huggingface.co/datasets/copenlu/fever_gold_evidence) @ `a6b8d89` | CC BY-SA 3.0 (Wikipedia-derived; the card also lists GPL-3.0) | Verifier accuracy on clean, single-claim inputs with given evidence. |
 | RAGTruth | ~18k real LLM responses written from retrieved context (QA, summaries, data-to-text), with human-annotated hallucination spans (Niu et al., 2024). | [ParticleMedia/RAGTruth](https://github.com/ParticleMedia/RAGTruth) @ `c103204` | MIT (the underlying contexts come from MS MARCO, news articles and Yelp data, which have their own terms) | Realistic AI answers: sentence-level grounding against the context the model actually had. |
+| AttributionBench (M5) | Claims from generative-search and long-form QA answers with the text they cite, labelled attributable / not attributable by humans; compiled from seven earlier datasets and balanced 50/50 per subset (Li et al., 2024). dev 1,198 and test 1,610 rows (ExpertQA, Stanford-GenSearch, AttributedQA, LFQA); test_ood 1,686 (HAGRID, BEGIN, AttrScore-GenSearch). | [osunlp/AttributionBench](https://huggingface.co/datasets/osunlp/AttributionBench) @ `62569e6` | Apache-2.0 (the underlying datasets have their own terms) | Citation check: does the cited text support the claim? Dev for tuning, test and test_ood once. |
 
 Raw files are downloaded by `eval/prepare_data.py` into the git-ignored `data/raw/` and verified against SHA-256 checksums pinned in `groundcheck/evaluation/sources.py`. Only manifests (ids, spans, labels) and results are committed. Example claims quoted below from FEVER are Wikipedia-derived text under CC BY-SA 3.0.
 
-The hand-labelled source-credibility set is added in M5.
+AttributionBench (M5) is downloaded on first use by `eval/run_citation_eval.py`, pinned the same way. The hand-labelled source-credibility set (M5) is committed in `eval/credibility/`: real URLs with site-type labels, no page text.
 
 ## Label mapping
 
@@ -300,6 +301,61 @@ Limitations of this benchmark:
 - **Wikipedia intros only, English only.**
 - **Latency** is for one claim per request; an answer with many claims costs more, and the first request also loads the models.
 
+## Citation check (M5)
+
+**Question.** When an answer cites a source for a sentence, does *that* source support it? The product checks each claim against each source separately and gives one of five statuses (`correct`, `wrong_source`, `unsupported`, `uncited_supported`, `uncited_unsupported`), plus answer-level citation precision and recall ([ADR 0028](adr/0028-citation-check.md)). Here we measure the step everything rests on: given a claim and the text it cites, does the verifier say "supports" when human annotators did?
+
+**Data.** AttributionBench (see Datasets). Every subset is balanced 50/50, so accuracy is meaningful and the true citation precision is 0.500 by construction. Claims about the same question are resampled together (group bootstrap). Verifier labels collapse to supports (supported) / does not support (contradicted or not enough info).
+
+**Tuning (dev only, rule committed first).** Support threshold for the default NLI model, grid 0.05–0.95, contradiction fixed at 0.95; change only for a gain of at least 0.01 macro-F1. Best was 0.05 (0.665), the existing default, so nothing changed ([tuning run](../eval/results/2026-12-16_tuning_citation_dev/summary.md)). The best value is at the edge of the grid; the grid was not widened afterwards.
+
+**Results** (macro-F1 of supports / does not, 95% bootstrap CI; test and test_ood run once each):
+
+| Verifier | dev (1,198) | test (1,610) | test_ood (1,686) | Flag precision, test | Flag recall, test | Estimated citation precision, test (human 0.500) | Latency per citation |
+|---|---|---|---|---|---|---|---|
+| word overlap | 0.620 [0.585, 0.654] | 0.636 [0.608, 0.663] | 0.788 [0.763, 0.811] | 0.705 | 0.496 | 0.648 [0.616, 0.681] | 0.1 ms |
+| nli-xsmall (default) | 0.665 [0.634, 0.693] | 0.668 [0.640, 0.695] | 0.752 [0.729, 0.774] | 0.639 | 0.796 | 0.377 [0.348, 0.406] | 118 ms |
+| nli-base | 0.681 [0.648, 0.714] | 0.654 [0.624, 0.682] | 0.760 [0.738, 0.783] | 0.681 | 0.584 | 0.571 [0.540, 0.603] | 168 ms |
+
+"Flag" = the citation does not support the claim. Runs: `eval/results/2026-12-16_citation_*`. Word overlap uses its M1 threshold (0.45, tuned on FEVER/RAGTruth dev), not re-tuned here.
+
+Macro-F1 on test by source dataset:
+
+| Verifier | AttributedQA (230) | ExpertQA (612) | LFQA (168) | Stanford-GenSearch (600) |
+|---|---|---|---|---|
+| word overlap | 0.565 | 0.568 | 0.777 | 0.682 |
+| nli-xsmall | 0.804 | 0.537 | 0.753 | 0.714 |
+| nli-base | 0.798 | 0.532 | 0.714 | 0.700 |
+
+### What the citation results show
+
+- **Modest gain in distribution.** NLI xsmall beats word overlap on test by 0.03 macro-F1 (intervals overlap). About two in three citations are judged as humans judged them.
+- **No gain out of distribution.** On test_ood (HAGRID, BEGIN, AttrScore-GenSearch) word overlap is best (0.788 vs 0.752). A likely reason, not yet checked, is that those references are short and repeat the claim's wording. Error analysis is planned for M8.
+- **The default under-accepts citations.** It estimates citation precision at 0.377 where humans say 0.500 (and flags 80% of the bad citations, catching most problems at the cost of false alarms). An answer-level citation precision from the product is therefore an estimate with a known downward bias, and the UI must say so.
+- **Expert long-form answers are hard for everything** (ExpertQA about 0.53–0.57).
+- **nli-base was best on dev but not on test.** The default was not changed after seeing test.
+- **Not measured yet:** the five statuses and citation recall end to end on whole answers (AttributionBench gives one claim and its cited text per row, not multi-source answers), and the LLM judge on citations (paid calls not approved).
+
+## Source credibility (M5)
+
+Full description, weights and disclaimer: [docs/CREDIBILITY.md](CREDIBILITY.md); decision: [ADR 0029](adr/0029-explainable-credibility-score.md).
+
+**What is measured.** The site-type rules (the largest part of the score) on a hand-labelled set of real URLs taken from AttributionBench references (`eval/credibility/`). Dev (70 URLs) was used to adjust the rules; the rules were committed; only then was the test sample (60 URLs, from hosts never looked at before) drawn, labelled and scored once.
+
+| Metric | Dev (70, used for rule changes) | Test (60, once) |
+|---|---|---|
+| Accuracy (site type) | 0.886 [0.800, 0.957] | 0.783 [0.683, 0.883] |
+| Coverage: a type other than "other" is named | 0.429 [0.314, 0.543] | 0.233 [0.133, 0.350] |
+| Precision when a type is named | 1.000 | 1.000 (14 of 14) |
+| Level accuracy (URL only) | 0.900 [0.828, 0.971] | 0.850 [0.767, 0.933] |
+| Macro-F1 over gold types | 0.898 [0.767, 0.960] | 0.580 [0.398, 0.805] |
+
+Runs: [dev](../eval/results/2026-12-16_credibility_dev/summary.md), [test](../eval/results/2026-12-16_credibility_test/summary.md).
+
+**Reading.** The rules are precise but say nothing about most sites: on test every misclassification was a real type falling to "other" (news 4, blog 4, academic 2, official 1, encyclopedia 1, social media 1). "Other" costs a source nothing in the score, so this failure mode is conservative, but it gives listed sites an advantage over unlisted ones.
+
+**Not measured yet:** satire detection on real pages (no satire site in the sample), satire cues, byline and date detection on real page text, the agreement signal, and a second labeller's agreement.
+
 ## Known limitations and biases
 
 - **RAGTruth minority classes are small:** 114 contradicted and 143 not-enough-info sentences in test, so their per-label intervals are wide. A larger RAGTruth test set may be built later (it would be a new, documented manifest, not a silent change).
@@ -310,5 +366,9 @@ Limitations of this benchmark:
 - **Claim extraction gold set is tiny and single-annotator:** 18 answers, labelled by one person, no agreement figure. Its definition of a claim matches the LLM prompt by design.
 - **Retrieval benchmark favours keyword search:** FEVER claims reuse their evidence's words and the distractor pages are random (see Retrieval above).
 - **NLI thresholds were tuned on small dev sets** (58 contradicted and 64 not-enough-info RAGTruth dev sentences); they sit at the edges of the grid, a sign that the model's probabilities do not fit these data well.
+- **Citation benchmark scope:** AttributionBench checks one claim against the text it cites. It does not test multi-source answers, wrong-source detection or citation recall end to end. Its subsets are balanced 50/50, unlike real answers, so estimated citation precision on real answers may be biased differently.
+- **Citation threshold at the grid edge:** the tuned support threshold (0.05) is the lowest value tried.
+- **Credibility scoring biases:** site-type points reward the *kind* of publisher, not the page; the curated lists favour large English-language and Western institutions; most local news, non-English and small publishers fall to "other"; the news and academic lists were written by the developer; the satire list is OpenSources' 2017 judgement; public bodies on ordinary domains are missed; the date-archive rule can call an unlisted news site a blog. Agreement counts sites, but sites often copy the same wire story. Full list in [CREDIBILITY.md](CREDIBILITY.md#limitations-and-biases).
+- **Credibility evaluation is small and circular:** 60 test URLs, one labeller who also wrote the rule lists (test sample drawn after the rules were frozen), no satire sites in the sample.
 - **English only.**
 - **Latency** is measured on one shared cloud CPU; other hardware will differ.
