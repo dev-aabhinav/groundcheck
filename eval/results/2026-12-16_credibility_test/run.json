@@ -1,0 +1,106 @@
+{
+  "command": "uv run python eval/run_credibility_eval.py --split test --confirm-test",
+  "data": {
+    "file": "eval/credibility/test.jsonl",
+    "sha256": "8afcfcd6342dbe984821afe3c485732308ce908c23a8f7127fd5b6c9c702dda4"
+  },
+  "dataset": "credibility",
+  "date": "2026-12-16T12:59:49Z",
+  "git": {
+    "commit": "65e90ff13414e3ce7eb60a04df6fbad399169806",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.8833333333333333,
+      "ci_low": 0.6833333333333333,
+      "value": 0.7833333333333333
+    },
+    "confusions": {
+      "academic -> other": 2,
+      "blog -> other": 4,
+      "encyclopedia -> other": 1,
+      "news -> other": 4,
+      "official -> other": 1,
+      "social_media -> other": 1
+    },
+    "coverage": {
+      "ci_high": 0.35,
+      "ci_low": 0.13333333333333333,
+      "value": 0.23333333333333334
+    },
+    "level_accuracy": {
+      "ci_high": 0.9333333333333333,
+      "ci_low": 0.7666666666666667,
+      "value": 0.85
+    },
+    "levels": [
+      "high",
+      "medium",
+      "low"
+    ],
+    "macro_f1": {
+      "ci_high": 0.8050613275613275,
+      "ci_low": 0.3983467025585252,
+      "value": 0.5797885658645152
+    },
+    "n_items": 60,
+    "per_class": {
+      "academic": {
+        "n_gold": 6,
+        "n_pred": 4,
+        "precision": 1.0,
+        "recall": 0.6666666666666666
+      },
+      "blog": {
+        "n_gold": 6,
+        "n_pred": 2,
+        "precision": 1.0,
+        "recall": 0.3333333333333333
+      },
+      "encyclopedia": {
+        "n_gold": 1,
+        "n_pred": 0,
+        "precision": null,
+        "recall": 0.0
+      },
+      "news": {
+        "n_gold": 5,
+        "n_pred": 1,
+        "precision": 1.0,
+        "recall": 0.2
+      },
+      "official": {
+        "n_gold": 7,
+        "n_pred": 6,
+        "precision": 1.0,
+        "recall": 0.8571428571428571
+      },
+      "other": {
+        "n_gold": 33,
+        "n_pred": 46,
+        "precision": 0.717391304347826,
+        "recall": 1.0
+      },
+      "social_media": {
+        "n_gold": 2,
+        "n_pred": 1,
+        "precision": 1.0,
+        "recall": 0.5
+      }
+    },
+    "precision_when_asserting": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "value": 1.0
+    }
+  },
+  "split": "test"
+}
