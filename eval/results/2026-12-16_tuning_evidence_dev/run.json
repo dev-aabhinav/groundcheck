@@ -1,0 +1,165 @@
+{
+  "candidates": [
+    {
+      "contradict_threshold": 0.95,
+      "macro_f1": {
+        "fever": 0.7440970984059061,
+        "ragtruth": 0.31724273866105546
+      },
+      "mean_macro_f1": 0.5306699185334808,
+      "mode": "concat",
+      "model_ms_mean": 29.79941338021184,
+      "model_ms_p95": 56.34810749995722,
+      "name": "baseline",
+      "ragtruth_accuracy": 0.508577194752775,
+      "ragtruth_flag": {
+        "f1": 0.29906542056074764,
+        "precision": 0.18461538461538463,
+        "recall": 0.7868852459016393
+      },
+      "skip_wordless": false,
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.5,
+      "gates": {
+        "a_ragtruth_interval_above_0": false,
+        "b_fever_within_tolerance": false,
+        "c_flag_f1_not_lower": true,
+        "d_latency_within_limit": true
+      },
+      "macro_f1": {
+        "fever": 0.7269931785029127,
+        "ragtruth": 0.3282302456185597
+      },
+      "mean_macro_f1": 0.5276117120607362,
+      "mode": "concat",
+      "model_ms_mean": 30.4545679944755,
+      "model_ms_p95": 60.663375499984795,
+      "name": "skip",
+      "passes": false,
+      "ragtruth_accuracy": 0.5216952573158425,
+      "ragtruth_flag": {
+        "f1": 0.304,
+        "precision": 0.18886679920477137,
+        "recall": 0.7786885245901639
+      },
+      "ragtruth_macro_f1_vs_baseline": {
+        "ci_high": 0.03896951355707703,
+        "ci_low": -0.017307864501655494,
+        "value": 0.010987506957504223
+      },
+      "skip_wordless": true,
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.9,
+      "gates": {
+        "a_ragtruth_interval_above_0": true,
+        "b_fever_within_tolerance": true,
+        "c_flag_f1_not_lower": true,
+        "d_latency_within_limit": false
+      },
+      "macro_f1": {
+        "fever": 0.7411675722476239,
+        "ragtruth": 0.35470841842523254
+      },
+      "mean_macro_f1": 0.5479379953364282,
+      "mode": "hybrid",
+      "model_ms_mean": 110.88054411300871,
+      "model_ms_p95": 295.45382599997083,
+      "name": "hybrid",
+      "passes": false,
+      "ragtruth_accuracy": 0.5893037336024218,
+      "ragtruth_flag": {
+        "f1": 0.322463768115942,
+        "precision": 0.2069767441860465,
+        "recall": 0.7295081967213115
+      },
+      "ragtruth_macro_f1_vs_baseline": {
+        "ci_high": 0.05772098979470822,
+        "ci_low": 0.02059739471769674,
+        "value": 0.037465679764177084
+      },
+      "skip_wordless": false,
+      "support_threshold": 0.05
+    },
+    {
+      "contradict_threshold": 0.5,
+      "gates": {
+        "a_ragtruth_interval_above_0": true,
+        "b_fever_within_tolerance": false,
+        "c_flag_f1_not_lower": true,
+        "d_latency_within_limit": false
+      },
+      "macro_f1": {
+        "fever": 0.7268999547303793,
+        "ragtruth": 0.35509287938705486
+      },
+      "mean_macro_f1": 0.540996417058717,
+      "mode": "hybrid",
+      "model_ms_mean": 117.49095833852415,
+      "model_ms_p95": 307.0017470000721,
+      "name": "hybrid+skip",
+      "passes": false,
+      "ragtruth_accuracy": 0.5973763874873865,
+      "ragtruth_flag": {
+        "f1": 0.3146067415730337,
+        "precision": 0.20388349514563106,
+        "recall": 0.6885245901639344
+      },
+      "ragtruth_macro_f1_vs_baseline": {
+        "ci_high": 0.06671578043041845,
+        "ci_low": 0.009136293243037637,
+        "value": 0.037850140725999404
+      },
+      "skip_wordless": true,
+      "support_threshold": 0.05
+    }
+  ],
+  "command": "uv run python eval/tune_evidence.py",
+  "dataset": "evidence_tuning",
+  "date": "2026-12-16",
+  "escalate_below": null,
+  "escalation": [],
+  "git": {
+    "commit": "9c04e2adcca1f22589d35568b9fc1b706975c048",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "kind": "tuning",
+  "manifests": {
+    "fever": {
+      "path": "eval/splits/fever_dev.jsonl",
+      "sha256": "0096d574add2504b66fd414d95c716baddbba52ce801422705184599e5181db7"
+    },
+    "ragtruth": {
+      "path": "eval/splits/ragtruth_dev.jsonl",
+      "sha256": "ac6c9479334eebdbeac7b743d4abab80618adaab156af2752df08df0bedeac50"
+    }
+  },
+  "model": "nli-deberta-v3-xsmall-int8",
+  "rule": {
+    "bootstrap": {
+      "resamples": 1000,
+      "seed": 0,
+      "unit": "group"
+    },
+    "fever_tolerance": 0.01,
+    "simpler_within": 0.005,
+    "slowdown_limit": 3.0
+  },
+  "selection": {
+    "ranker": "bm25-rerank",
+    "top_k": 5
+  },
+  "split": "dev",
+  "verifier": "nli-xsmall",
+  "winner": null
+}

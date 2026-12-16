@@ -1,0 +1,12 @@
+{
+  "command": "uv run python eval/tune_evidence.py",
+  "date": "2026-12-16",
+  "default": null,
+  "run": "eval/results/2026-12-16_tuning_evidence_dev",
+  "tuned_on": [
+    "fever/dev",
+    "ragtruth/dev"
+  ],
+  "verifier": "nli-xsmall",
+  "winner": null
+}
