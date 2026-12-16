@@ -42,7 +42,23 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = Field(default=10, gt=0)
 
     # Safe default: with no explicit opt-out, the app never calls a paid API.
+    # The free local pipeline (rules + NLI) still runs on user input.
     demo_mode: bool = True
+
+    # API limits (M6). Each check runs CPU-bound models, so only a few run at
+    # once; the rest wait up to queue_timeout_seconds, then get HTTP 503.
+    max_concurrent_checks: int = Field(default=2, gt=0)
+    queue_timeout_seconds: float = Field(default=30.0, gt=0)
+    # Behind a reverse proxy the client address is in X-Forwarded-For. Only
+    # trust that header when a proxy we control sets it, or anyone could
+    # dodge the rate limit by sending a fake one.
+    trust_proxy_headers: bool = False
+    # Saved checks are deleted after this many days (they contain user text).
+    check_retention_days: int = Field(default=30, gt=0)
+    cache_ttl_seconds: int = Field(default=7 * 24 * 3600, gt=0)
+    # Browser origins allowed to call the API (the web app, M7). JSON list in
+    # the environment, e.g. GROUNDCHECK_CORS_ORIGINS='["https://example.org"]'.
+    cors_origins: list[str] = ["http://localhost:3000"]
 
     @property
     def llm_enabled(self) -> bool:

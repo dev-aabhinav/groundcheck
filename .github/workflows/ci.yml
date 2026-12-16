@@ -29,6 +29,38 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
 
+  services:
+    # The API's Redis and Postgres code against real servers (GitHub starts
+    # them as containers next to the job). Unit tests above use in-memory fakes.
+    name: Live backend tests
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: groundcheck
+          POSTGRES_PASSWORD: groundcheck
+          POSTGRES_DB: groundcheck
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U groundcheck" --health-interval 5s --health-retries 10
+    env:
+      GROUNDCHECK_TEST_SERVICES: "1"
+      GROUNDCHECK_REDIS_URL: redis://localhost:6379/0
+      GROUNDCHECK_DATABASE_URL: postgresql://groundcheck:groundcheck@localhost:5432/groundcheck
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest tests/test_backends.py
+
   docker:
     name: Build API image
     runs-on: ubuntu-latest

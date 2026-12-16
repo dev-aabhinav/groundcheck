@@ -130,7 +130,7 @@ def test_caching_verifier_hits_and_survives_a_broken_backend() -> None:
 
 def test_degraded_results_are_not_cached() -> None:
     class Degraded(KeywordVerifier):
-        def verify(self, claim: str, evidence: object) -> VerifierResult:  # type: ignore[override]
+        def verify(self, claim: str, evidence: object) -> VerifierResult:
             return VerifierResult(label=Label.NOT_ENOUGH_INFO, confidence=0.5, fallback_reason="x")
 
     cache = MemoryCache()
