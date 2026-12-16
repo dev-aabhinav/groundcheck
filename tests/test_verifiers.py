@@ -148,7 +148,7 @@ def test_hybrid_mode_takes_the_best_single_passage_when_joining_hides_it() -> No
     model = FakeNLI({"Paris. It": NEUTRAL, "1990": ENTAILS, "1985": CONTRADICTS})
     verifier = NLIVerifier("nli-test", model, selector(), mode="hybrid")
     result = verifier.verify("The cafe opened in 1990.", ["Paris.", "It opened in 1990."])
-    assert len(model.pairs) == 3  # one batch: joined + two passages
+    assert len(model.pairs) == 3  # joined premise, then the two passages
     assert model.pairs[0][0] == "Paris. It opened in 1990."
     assert result.label is Label.SUPPORTED
     assert (result.evidence_index, result.quote) == (1, "It opened in 1990.")

@@ -164,7 +164,9 @@ def paired_macro_f1(
 
 
 def main() -> None:
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tag", default="", help="suffix for the run folder (re-runs)")
+    args = parser.parse_args()
     settings = get_settings()
     git = git_state()  # recorded before any work
     config = NLI_CONFIGS[DEFAULT_NLI]
@@ -240,7 +242,7 @@ def main() -> None:
         escalate_below = max(r["escalate_below"] for r in allowed) if allowed else None
 
     today = dt.date.today().isoformat()
-    out = RESULTS_DIR / f"{today}_tuning_evidence_dev"
+    out = RESULTS_DIR / f"{today}_tuning_evidence_dev{'_' + args.tag if args.tag else ''}"
     record = {
         "kind": "tuning",
         "dataset": "evidence_tuning",  # results_table.py skips this folder

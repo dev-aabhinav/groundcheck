@@ -11,7 +11,7 @@ Two ways to read the clippings, compared on dev in M4:
   ask once. Sees facts spread across sentences; one model call per claim.
 - "max": ask once per passage and keep the strongest entailment and the
   strongest contradiction. Points at one exact passage; k model calls.
-- "hybrid" (M8, ADR 0034): both in one batch of k + 1 pairs. Entailment is
+- "hybrid" (M8, ADR 0034): both; k + 1 model inputs. Entailment is
   the larger of the joined score and the best single passage; contradiction
   comes from the joined premise only. Error analysis on dev found claims
   that one passage entails on its own (P = 0.99) but the joined premise does
@@ -108,11 +108,11 @@ class NLIVerifier:
                 float(row[self._entail]), float(row[self._contra]), top, top, tuple(selected)
             )
         if self.mode == "hybrid":
-            # One batch: row 0 is the joined premise, rows 1.. the single passages.
-            probs = self.model.probabilities(
-                [(premise, claim)] + [(s.text, claim) for s in selected]
-            )
-            joined, single = probs[0], probs[1:]
+            # Two calls, not one batch: a batch is padded to its longest input,
+            # so the short single passages would cost as much as the long
+            # joined premise. Same scores either way; times in ADR 0034.
+            joined = self.model.probabilities([(premise, claim)])[0]
+            single = self.model.probabilities([(s.text, claim) for s in selected])
             best = int(np.argmax(single[:, self._entail]))
             if single[best, self._entail] > joined[self._entail]:
                 # One passage says it on its own: quote that passage.
