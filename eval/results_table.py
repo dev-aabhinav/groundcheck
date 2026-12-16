@@ -83,9 +83,14 @@ def main() -> None:
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for path in sorted(RESULTS_DIR.glob("*/run.json")):
         run = json.loads(path.read_text())
-        if run["dataset"] in ("extraction", "fever_retrieval", "nli_tuning") or (
-            args.split and run["split"] != args.split
-        ):
+        if run["dataset"] in (
+            "extraction",
+            "fever_retrieval",
+            "nli_tuning",
+            "attribution_bench",
+            "citation_tuning",
+            "credibility",
+        ) or (args.split and run["split"] != args.split):
             continue
         m = run["metrics"]
         flag = m["flag_not_supported"]
