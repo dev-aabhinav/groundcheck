@@ -58,7 +58,7 @@ python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
 # The eval scripts and the tests are type-checked too.
-files = ["groundcheck", "api", "eval", "tests"]
+files = ["groundcheck", "api", "eval", "tests", "bench"]
 # eval/*.py import their sibling `common.py` as a top-level module.
 mypy_path = "eval"
 
