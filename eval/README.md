@@ -16,7 +16,9 @@ Full methodology and results: [docs/EVALUATION.md](../docs/EVALUATION.md).
 | `run_extraction_eval.py` | Score a claim extractor on the gold set; writes `results/<date>_extraction_<split>_<extractor>/` |
 | `prepare_retrieval.py` | Download the pinned Wikipedia dump and build the retrieval manifests and page files (`data/derived/`) |
 | `run_retrieval_eval.py` | Score a ranker on the retrieval benchmark; writes `results/<date>_retrieval_<split>_<ranker>/` |
-| `compare_runs.py` | Paired bootstrap of the per-example difference between two runs on the same split |
+| `compare_runs.py` | Paired bootstrap of the difference between two runs on the same split: per-example values (retrieval) or label metrics such as macro-F1 and flag scores (verifiers) |
+| `error_analysis.py` | M8: sort the default verifier's missed supported claims on RAGTruth dev into rule-based piles, plus a hand-labelled sample (`error_analysis/ragtruth_dev_sample.json`) |
+| `tune_evidence.py` | M8: compare ways of reading evidence (skip punctuation passages, hybrid mode) on dev under a rule committed in advance; writes `configs/evidence.json` |
 | `results_table.py` | Markdown table of every recorded run (`--kind extraction` or `--kind retrieval` for those runs) |
 | `common.py` | Paths, seed and split sizes shared by the scripts |
 | `splits/` | Frozen manifests (`*.jsonl`) and their build statistics (`*.meta.json`) |

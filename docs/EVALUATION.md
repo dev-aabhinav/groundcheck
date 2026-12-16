@@ -121,6 +121,8 @@ Hardware for all runs below: Intel Xeon @ 2.30GHz, 4 logical CPUs, Python 3.12 (
 | ragtruth | test | nli-base | 2976 | 0.335 [0.317, 0.352] | 0.155 [0.128, 0.180] | 0.603 [0.537, 0.668] | 0.660 [0.637, 0.681] | 0.339 [0.318, 0.360] | 237.22 ms | $0.00 | [2026-12-15_ragtruth_test_nli-base](../eval/results/2026-12-15_ragtruth_test_nli-base/summary.md) |
 | ragtruth | test | nli-small | 2976 | 0.313 [0.296, 0.333] | 0.145 [0.124, 0.168] | 0.755 [0.696, 0.811] | 0.568 [0.547, 0.590] | 0.479 [0.460, 0.500] | 192.24 ms | $0.00 | [2026-12-15_ragtruth_test_nli-small](../eval/results/2026-12-15_ragtruth_test_nli-small/summary.md) |
 | ragtruth | test | nli-xsmall | 2976 | 0.321 [0.299, 0.347] | 0.144 [0.123, 0.166] | 0.798 [0.747, 0.849] | 0.546 [0.523, 0.568] | 0.527 [0.506, 0.550] | 184.31 ms | $0.00 | [2026-12-15_ragtruth_test_nli-xsmall](../eval/results/2026-12-15_ragtruth_test_nli-xsmall/summary.md) |
+| fever | test | nli-xsmall-hybrid | 2000 | 0.746 [0.725, 0.764] | 0.962 [0.951, 0.972] | 0.872 [0.854, 0.891] | 0.753 [0.734, 0.773] | 0.194 [0.177, 0.214] | 51.00 ms | $0.00 | [2026-12-16_fever_test_nli-xsmall-hybrid](../eval/results/2026-12-16_fever_test_nli-xsmall-hybrid/summary.md) |
+| ragtruth | test | nli-xsmall-hybrid | 2976 | 0.347 [0.324, 0.373] | 0.162 [0.139, 0.186] | 0.763 [0.707, 0.819] | 0.614 [0.590, 0.636] | 0.452 [0.427, 0.477] | 285.24 ms | $0.00 | [2026-12-16_ragtruth_test_nli-xsmall-hybrid](../eval/results/2026-12-16_ragtruth_test_nli-xsmall-hybrid/summary.md) |
 
 ### Dev
 
@@ -136,6 +138,13 @@ Hardware for all runs below: Intel Xeon @ 2.30GHz, 4 logical CPUs, Python 3.12 (
 | ragtruth | dev | nli-base | 991 | 0.353 [0.323, 0.382] | 0.215 [0.169, 0.263] | 0.664 [0.582, 0.739] | 0.627 [0.582, 0.671] | 0.387 [0.344, 0.430] | 234.02 ms | $0.00 | [2026-12-15_ragtruth_dev_nli-base](../eval/results/2026-12-15_ragtruth_dev_nli-base/summary.md) |
 | ragtruth | dev | nli-small | 991 | 0.337 [0.305, 0.372] | 0.214 [0.171, 0.261] | 0.836 [0.779, 0.887] | 0.557 [0.516, 0.595] | 0.499 [0.463, 0.537] | 192.58 ms | $0.00 | [2026-12-15_ragtruth_dev_nli-small](../eval/results/2026-12-15_ragtruth_dev_nli-small/summary.md) |
 | ragtruth | dev | nli-xsmall | 991 | 0.317 [0.283, 0.354] | 0.185 [0.146, 0.225] | 0.787 [0.705, 0.862] | 0.509 [0.471, 0.544] | 0.548 [0.516, 0.582] | 180.35 ms | $0.00 | [2026-12-15_ragtruth_dev_nli-xsmall](../eval/results/2026-12-15_ragtruth_dev_nli-xsmall/summary.md) |
+Traceback (most recent call last):
+  File "/home/user/groundcheck/eval/results_table.py", line 108, in <module>
+    main()
+  File "/home/user/groundcheck/eval/results_table.py", line 95, in main
+    m = run["metrics"]
+        ~~~^^^^^^^^^^^
+KeyError: 'metrics'
 
 NLI settings were chosen on the two dev splits by `eval/tune_nli.py` ([ADR 0027](adr/0027-default-verifier-and-cascade.md)); each variant was then run once on test. The word-overlap threshold (0.45) was chosen on the two dev splits (best mean macro-F1 over thresholds 0.05–0.95); the grid is in `eval/configs/word_overlap.json`.
 
@@ -164,7 +173,7 @@ flowchart LR
 - **Calibration is poor on RAGTruth** (ECE 0.527), so "confidence" must not be shown to users as a probability yet.
 - **Bigger is not clearly better.** On test, `nli-base` has the best RAGTruth score (0.335) but a lower FEVER score (0.697) than `nli-xsmall`; the intervals overlap on RAGTruth. Quantization to int8 cost at most 0.009 mean macro-F1 on dev.
 - **Dev and test agree** for every variant within their intervals; the dev runs reproduce the tuning script's numbers exactly (e.g. FEVER dev 0.744, RAGTruth dev 0.317 for `nli-xsmall`).
-- **Where RAGTruth goes wrong (dev, first look; full analysis in M8):** data-to-text answers written from JSON business data are hardest. Only 38% of their supported sentences reach P(entailment) ≥ 0.05, against 58% for QA and 62% for summaries.
+- **Where RAGTruth goes wrong (dev, first look; the full analysis is in the M8 section below):** data-to-text answers written from JSON business data are hardest. Only 38% of their supported sentences reach P(entailment) ≥ 0.05, against 58% for QA and 62% for summaries.
 
 **Cascade.** On dev, escalating claims with NLI confidence below 0.85 would send 23.4% of claims to the LLM judge. But NLI is *more* accurate on those claims (0.714) than on the ones it keeps (0.607), so this confidence does not single out NLI's errors. The LLM judge and the cascade are **not measured yet** (paid calls need approval, ADR 0013) and are off by default.
 
@@ -180,6 +189,44 @@ Real misclassified dev examples, printed with `uv run python eval/show_errors.py
 | Structured evidence | RAGTruth Data2txt: "…include free Wi-Fi, take-out available, outdoor seating, and parking options." against JSON business attributes (supported → not enough info) | Tokens like `WiFi` vs `Wi-Fi` and JSON keys defeat word matching; retrieval and normalisation matter (M3). |
 | Non-claims labelled supported | RAGTruth QA: "Therefore, I am unable to provide more detailed guidance on this aspect of the question." (supported → not enough info) | Our mapping labels every unflagged sentence `supported`, including meta-statements. Claim extraction (M2) should drop these; this is label noise to keep in mind. |
 | Judgments and opinions | RAGTruth Data2txt: "Overall, Little Dom's Seafood appears to be a decent option…" (contradicted → supported) | Evaluative sentences are hard to verify against any source. |
+
+## Error analysis and a targeted change (M8, dev; test once)
+
+Decision and full numbers: [ADR 0034](adr/0034-evidence-reading-after-error-analysis.md).
+
+```mermaid
+flowchart LR
+    A["error_analysis.py<br/>424 missed supported claims<br/>(RAGTruth dev)"] --> B["rule-based piles<br/>44 one passage enough<br/>93 punctuation passages<br/>287 other (30 hand-labelled)"]
+    B --> C["two changes<br/>skip_wordless · hybrid mode"]
+    C --> D["tune_evidence.py<br/>rule committed first<br/>4 candidates, 4 gates"]
+    D -->|"no candidate passes<br/>(hybrid: latency gate)"| E["default unchanged<br/>hybrid ships opt-in"]
+    E --> F["test split once<br/>paired comparison"]
+```
+
+**What the analysis found** ([run](../eval/results/2026-12-16_error_analysis_ragtruth_dev/summary.md)). On RAGTruth dev, 424 of 869 supported claims are not predicted supported:
+- **44 (10%) are "diluted".** One selected passage entails the claim on its own (P ≥ 0.5) but the joined premise does not.
+- **93 (22%, all Data2txt) have punctuation passages:** at least half of their five passages are JSON punctuation (`{`, `},`).
+- **The rest (287)** was sampled and labelled by hand (30 claims, the developer's judgement). The most common pattern is a claim that needs two or more passages (10 of 30). Then come meta-statements such as "Unable to answer based on given passages" (5), facts held in JSON fields (4) and summaries or judgements (4).
+
+**What was tried** ([dev selection run](../eval/results/2026-12-16_tuning_evidence_dev_rerun/summary.md); the first run is kept next to it):
+
+| Candidate | FEVER dev F1 | RAGTruth dev F1 | RAGTruth F1 gain [95% CI] | Model ms / claim | Result |
+|---|---|---|---|---|---|
+| baseline (default) | 0.744 | 0.317 | – | 30 | – |
+| skip punctuation passages | 0.727 | 0.328 | +0.011 [−0.017, +0.039] | 30 | fails: no clear gain, FEVER drops |
+| hybrid reading | 0.744 | 0.353 | +0.036 [+0.025, +0.047] | 98 | fails the latency gate (limit 90 ms) |
+| hybrid + skip | 0.728 | 0.364 | +0.047 [+0.017, +0.076] | 91 | fails: FEVER drops, latency |
+
+No candidate passed the rule fixed in advance, so the default is unchanged. Hybrid became an opt-in variant (`nli-xsmall-hybrid`) and was run on test once.
+
+**Before/after on test** ([paired comparison](../eval/results/2026-12-16_comparison_test_hybrid_vs_default/summary.md)):
+- **RAGTruth macro-F1:** 0.321 → 0.347, gain +0.026 [+0.021, +0.031].
+- **RAGTruth flags:** precision 0.144 → 0.162; recall 0.798 → 0.763 (−0.035 [−0.060, −0.012]); flag F1 +0.023.
+- **RAGTruth ECE:** 0.527 → 0.452.
+- **FEVER:** unchanged (0.746).
+- **Mean latency per claim:** 23 → 51 ms on FEVER and 184 → 285 ms on RAGTruth.
+
+The dev gain held on test, but it is small. Hybrid's RAGTruth interval still overlaps word overlap's (0.333 [0.318, 0.348]). Most errors (multi-passage claims, meta-statements, JSON sources) are untouched.
 
 ## Claim extraction (M2)
 
@@ -330,7 +377,7 @@ Macro-F1 on test by source dataset:
 ### What the citation results show
 
 - **Modest gain in distribution.** NLI xsmall beats word overlap on test by 0.03 macro-F1 (intervals overlap). About two in three citations are judged as humans judged them.
-- **No gain out of distribution.** On test_ood (HAGRID, BEGIN, AttrScore-GenSearch) word overlap is best (0.788 vs 0.752). A likely reason, not yet checked, is that those references are short and repeat the claim's wording. Error analysis is planned for M8.
+- **No gain out of distribution.** On test_ood (HAGRID, BEGIN, AttrScore-GenSearch) word overlap is best (0.788 vs 0.752). A likely reason, not yet checked, is that those references are short and repeat the claim's wording. M8's error analysis covered RAGTruth only, so this is still unchecked.
 - **The default under-accepts citations.** It estimates citation precision at 0.377 where humans say 0.500 (and flags 80% of the bad citations, catching most problems at the cost of false alarms). An answer-level citation precision from the product is therefore an estimate with a known downward bias, and the UI must say so.
 - **Expert long-form answers are hard for everything** (ExpertQA about 0.53–0.57).
 - **nli-base was best on dev but not on test.** The default was not changed after seeing test.

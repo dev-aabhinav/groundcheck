@@ -37,3 +37,4 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0031](0031-url-fetching-policy.md) | Fetch only user-supplied URLs, politely and safely, with the standard library | accepted |
 | [0032](0032-api-backends-and-limits.md) | Redis and Postgres behind small interfaces with in-memory fallbacks; fixed-window rate limit, shared daily budget, concurrency cap | accepted |
 | [0033](0033-web-app-structure.md) | Web app: a thin client typed from OpenAPI; dashboard and gallery from generated, tested data files | accepted |
+| [0034](0034-evidence-reading-after-error-analysis.md) | After M8 error analysis the default verifier stays; "hybrid" evidence reading ships opt-in (better on RAGTruth, over the latency limit) | accepted |
