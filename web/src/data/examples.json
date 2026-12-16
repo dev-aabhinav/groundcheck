@@ -1,0 +1,1656 @@
+{
+ "note": "Reports produced by eval/build_gallery.py with the free default pipeline. Real answers come from RAGTruth (MIT); constructed ones were written for this gallery.",
+ "generated": {
+  "date": "2026-12-16",
+  "commit": "99dc131",
+  "dirty": false,
+  "command": "uv run python eval/build_gallery.py",
+  "verifier": "nli-xsmall v1"
+ },
+ "examples": [
+  {
+   "id": "satire-source",
+   "title": "A satire page quoted as fact",
+   "why": "AI search answers have repeated jokes from satire sites as if they were facts. Here one source is a satire page; the other is a plain reference page.",
+   "answer": "Doctors now recommend drinking a glass of seawater every morning to stay hydrated. [1] Seawater is about 3.5% salt by weight. [2]",
+   "sources": [
+    {
+     "url": "https://dailyspoof.example/health/seawater-breakfast",
+     "title": "Doctors Urge Nation To Start Day With Glass Of Seawater",
+     "text": "Doctors Urge Nation To Start Day With Glass Of Seawater\nIn a move hailed as a breakthrough for hydration, doctors now recommend drinking a glass of seawater every morning to stay hydrated. \"The ocean is basically a giant water bottle,\" said one spokesperson, gesturing at a beach.\nThe Daily Spoof is a satirical news site. All stories on this site are fictional."
+    },
+    {
+     "url": "https://oceanfacts.example/salinity",
+     "title": "How salty is the ocean?",
+     "text": "How salty is the ocean?\nOn average, seawater is about 3.5% salt by weight, mostly sodium chloride.\nDrinking seawater does not hydrate people. The kidneys must use more water to remove the extra salt than the seawater provides, so drinking it makes dehydration worse."
+    }
+   ],
+   "kind": "constructed",
+   "human_labels": [],
+   "provenance": "Constructed for this gallery: answer and source texts written by us",
+   "report": {
+    "summary": {
+     "n_claims": 2,
+     "n_supported": 1,
+     "n_contradicted": 0,
+     "n_not_enough_info": 1,
+     "groundedness": 0.5,
+     "n_citations": 2,
+     "citation_precision": 0.5,
+     "citation_recall": 1.0
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "Doctors now recommend drinking a glass of seawater every morning to stay hydrated.",
+      "span": {
+       "start": 0,
+       "end": 86
+      },
+      "label": "not_enough_info",
+      "confidence": 0.9840365368872881,
+      "cited_source_ids": [
+       "1"
+      ],
+      "citation_status": "unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "Seawater is about 3.5% salt by weight.",
+      "span": {
+       "start": 87,
+       "end": 129
+      },
+      "label": "supported",
+      "confidence": 0.9700263142585754,
+      "cited_source_ids": [
+       "2"
+      ],
+      "citation_status": "correct",
+      "supporting_source_ids": [
+       "2"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "2",
+      "quote": "How salty is the ocean?",
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": "https://dailyspoof.example/health/seawater-breakfast",
+      "title": "Doctors Urge Nation To Start Day With Glass Of Seawater",
+      "fetch_error": null,
+      "credibility": {
+       "score": 20,
+       "level": "low",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: no site-type rule matched"
+        },
+        {
+         "signal": "satire cue",
+         "points": -30,
+         "detail": "the page says \"is a satirical news site\"; \"All stories on this site are fictional\""
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        },
+        {
+         "signal": "agreement",
+         "points": 0,
+         "detail": "no other independent site supports the same claims"
+        }
+       ]
+      },
+      "cited_by": [
+       "c0"
+      ],
+      "supports": []
+     },
+     {
+      "id": "2",
+      "url": "https://oceanfacts.example/salinity",
+      "title": "How salty is the ocean?",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: no site-type rule matched"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        },
+        {
+         "signal": "agreement",
+         "points": 0,
+         "detail": "no other independent site supports the same claims"
+        }
+       ]
+      },
+      "cited_by": [
+       "c1"
+      ],
+      "supports": [
+       "c1"
+      ]
+     }
+    ],
+    "weakest_sources": [
+     {
+      "source_id": "1",
+      "reasons": [
+       "low credibility (other, score 20)",
+       "cited for 1 claim(s) it does not support"
+      ]
+     }
+    ],
+    "fixes": [
+     {
+      "kind": "unsupported_citation",
+      "message": "[1] does not back “Doctors now recommend drinking a glass of seawater every morning to stay hydrat…”. Find a source that does, or remove the claim.",
+      "claim_id": "c0",
+      "source_id": "1"
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  },
+  {
+   "id": "wrong-citations",
+   "title": "Right facts, wrong footnotes",
+   "why": "Every claim is backed by some source, but two of the footnotes point at the wrong one. GroundCheck reads each source on its own to tell these apart.",
+   "answer": "The Eiffel Tower is a wrought-iron tower in Paris. [1] It was completed in 1889. [2] The tower is about 330 metres tall. [1]",
+   "sources": [
+    {
+     "title": "Reference note 1",
+     "text": "The Eiffel Tower is a wrought-iron lattice tower in Paris, France. It was completed in 1889 as the entrance arch to the World's Fair."
+    },
+    {
+     "title": "Reference note 2",
+     "text": "Including its antennas, the Eiffel Tower is about 330 metres tall, roughly the height of an 81-storey building."
+    }
+   ],
+   "kind": "constructed",
+   "human_labels": [],
+   "provenance": "Constructed for this gallery: answer and source texts written by us",
+   "report": {
+    "summary": {
+     "n_claims": 3,
+     "n_supported": 3,
+     "n_contradicted": 0,
+     "n_not_enough_info": 0,
+     "groundedness": 1.0,
+     "n_citations": 3,
+     "citation_precision": 0.3333333333333333,
+     "citation_recall": 0.3333333333333333
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "The Eiffel Tower is a wrought-iron tower in Paris.",
+      "span": {
+       "start": 0,
+       "end": 54
+      },
+      "label": "supported",
+      "confidence": 0.9937378168106079,
+      "cited_source_ids": [
+       "1"
+      ],
+      "citation_status": "correct",
+      "supporting_source_ids": [
+       "1"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "1",
+      "quote": "The Eiffel Tower is a wrought-iron lattice tower in Paris, France.",
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "It was completed in 1889.",
+      "span": {
+       "start": 55,
+       "end": 84
+      },
+      "label": "supported",
+      "confidence": 0.9758032560348511,
+      "cited_source_ids": [
+       "2"
+      ],
+      "citation_status": "wrong_source",
+      "supporting_source_ids": [
+       "1"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "1",
+      "quote": "The Eiffel Tower is a wrought-iron lattice tower in Paris, France.",
+      "rationale": null
+     },
+     {
+      "id": "c2",
+      "text": "The tower is about 330 metres tall.",
+      "span": {
+       "start": 85,
+       "end": 124
+      },
+      "label": "supported",
+      "confidence": 0.9916620254516602,
+      "cited_source_ids": [
+       "1"
+      ],
+      "citation_status": "wrong_source",
+      "supporting_source_ids": [
+       "2"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "2",
+      "quote": "Including its antennas, the Eiffel Tower is about 330 metres tall, roughly the height of an 81-storey building.",
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": null,
+      "title": "Reference note 1",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [
+       "c0",
+       "c2"
+      ],
+      "supports": [
+       "c0",
+       "c1"
+      ]
+     },
+     {
+      "id": "2",
+      "url": null,
+      "title": "Reference note 2",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [
+       "c1"
+      ],
+      "supports": [
+       "c2"
+      ]
+     }
+    ],
+    "weakest_sources": [
+     {
+      "source_id": "1",
+      "reasons": [
+       "cited for 1 claim(s) it does not support"
+      ]
+     },
+     {
+      "source_id": "2",
+      "reasons": [
+       "cited for 1 claim(s) it does not support"
+      ]
+     }
+    ],
+    "fixes": [
+     {
+      "kind": "wrong_source",
+      "message": "Cite [1] instead of [2] for “It was completed in 1889.”.",
+      "claim_id": "c1",
+      "source_id": "2"
+     },
+     {
+      "kind": "wrong_source",
+      "message": "Cite [2] instead of [1] for “The tower is about 330 metres tall.”.",
+      "claim_id": "c2",
+      "source_id": "1"
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  },
+  {
+   "id": "contradicted-and-uncited",
+   "title": "A wrong date and a claim with no footnote",
+   "why": "One claim says the opposite of its source; another has no citation even though a source backs it.",
+   "answer": "The first crewed Moon landing took place in 1972. [1] Neil Armstrong was the first person to walk on the Moon.",
+   "sources": [
+    {
+     "title": "Reference note 1",
+     "text": "Apollo 11 was the first crewed mission to land on the Moon, in July 1969. Neil Armstrong was the first person to walk on the lunar surface, followed by Buzz Aldrin."
+    }
+   ],
+   "kind": "constructed",
+   "human_labels": [],
+   "provenance": "Constructed for this gallery: answer and source texts written by us",
+   "report": {
+    "summary": {
+     "n_claims": 2,
+     "n_supported": 1,
+     "n_contradicted": 1,
+     "n_not_enough_info": 0,
+     "groundedness": 0.5,
+     "n_citations": 1,
+     "citation_precision": 0.0,
+     "citation_recall": 0.0
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "The first crewed Moon landing took place in 1972.",
+      "span": {
+       "start": 0,
+       "end": 53
+      },
+      "label": "contradicted",
+      "confidence": 0.9984719157218933,
+      "cited_source_ids": [
+       "1"
+      ],
+      "citation_status": "unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [
+       "1"
+      ],
+      "evidence_source_id": "1",
+      "quote": "Apollo 11 was the first crewed mission to land on the Moon, in July 1969.",
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "Neil Armstrong was the first person to walk on the Moon.",
+      "span": {
+       "start": 54,
+       "end": 110
+      },
+      "label": "supported",
+      "confidence": 0.9855616688728333,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "1"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "1",
+      "quote": "Apollo 11 was the first crewed mission to land on the Moon, in July 1969.",
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": null,
+      "title": "Reference note 1",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [
+       "c0"
+      ],
+      "supports": [
+       "c1"
+      ]
+     }
+    ],
+    "weakest_sources": [
+     {
+      "source_id": "1",
+      "reasons": [
+       "cited for 1 claim(s) it does not support"
+      ]
+     }
+    ],
+    "fixes": [
+     {
+      "kind": "contradicted",
+      "message": "“The first crewed Moon landing took place in 1972.” is contradicted by [1]. Correct it or remove it.",
+      "claim_id": "c0",
+      "source_id": "1"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [1] for “Neil Armstrong was the first person to walk on the Moon.”.",
+      "claim_id": "c1",
+      "source_id": "1"
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  },
+  {
+   "id": "ragtruth-12281",
+   "kind": "real",
+   "title": "Real AI answer: “how to cut floor moulding?”",
+   "why": "A real answer written by a language model from the passages below (model: llama-2-70b-chat). Human annotators marked part of it as not supported by the passages.",
+   "answer": "Unable to answer based on given passages.\n\nThe provided passages do not contain information on how to cut floor molding specifically. Passage 1 talks about checking the floor's levelness and marking the lowest point, while Passage 2 discusses cutting baseboard for an inside 90-degree corner using a beveled cut and a block plane. Passage 3 provides a chart for miter cutting baseboards for different types of corners, but it does not cover cutting the molding itself. Therefore, without additional information, I cannot provide instructions on how to cut floor molding.",
+   "sources": [
+    {
+     "title": "Passage 1",
+     "text": "Set a 4-foot level on the floor next to the wall to see if the floor is level. If not, move the level across the floor to find its lowest point. At that point, tack a scrap piece of baseboard to the wall with a nail."
+    },
+    {
+     "title": "Passage 2",
+     "text": "Slide the compass along the floor over the board's length, keeping the points aligned vertically. With a circular saw set for a 2- to 5-degree bevel, cut alongside the scribe line so the face of the cut will be on the side toward the wall. Trim the beveled edge down to the line with a block plane. When the scribed baseboard is put back on the wall, its top edge should line up with the chalk line snapped in Step 3."
+    },
+    {
+     "title": "Passage 3",
+     "text": "Here's a cheat sheet to help you miter cut your baseboards based on the corner type you need. The most common baseboard corner is an inside 90 degree corner, and the easiest way to install baseboards to fit this corner is to cut two pieces of baseboard at the edges and at an angle so they fit flush when installed. This is called a miter joint."
+    }
+   ],
+   "human_labels": [
+    {
+     "start": 331,
+     "end": 357,
+     "type": "Evident Baseless Info"
+    }
+   ],
+   "provenance": "RAGTruth response 12281 (MIT licence), dev split",
+   "report": {
+    "summary": {
+     "n_claims": 5,
+     "n_supported": 0,
+     "n_contradicted": 2,
+     "n_not_enough_info": 3,
+     "groundedness": 0.0,
+     "n_citations": 0,
+     "citation_precision": null,
+     "citation_recall": null
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "Unable to answer based on given passages.",
+      "span": {
+       "start": 0,
+       "end": 41
+      },
+      "label": "contradicted",
+      "confidence": 0.9954504370689392,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [
+       "2",
+       "3"
+      ],
+      "evidence_source_id": "3",
+      "quote": "Here's a cheat sheet to help you miter cut your baseboards based on the corner type you need.",
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "The provided passages do not contain information on how to cut floor molding specifically.",
+      "span": {
+       "start": 43,
+       "end": 133
+      },
+      "label": "contradicted",
+      "confidence": 0.9917939305305481,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [
+       "3"
+      ],
+      "evidence_source_id": "3",
+      "quote": "Here's a cheat sheet to help you miter cut your baseboards based on the corner type you need.",
+      "rationale": null
+     },
+     {
+      "id": "c2",
+      "text": "Passage 1 talks about checking the floor's levelness and marking the lowest point, while Passage 2 discusses cutting baseboard for an inside 90-degree corner using a beveled cut and a block plane.",
+      "span": {
+       "start": 134,
+       "end": 330
+      },
+      "label": "not_enough_info",
+      "confidence": 0.9731691889464855,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     },
+     {
+      "id": "c3",
+      "text": "Passage 3 provides a chart for miter cutting baseboards for different types of corners, but it does not cover cutting the molding itself.",
+      "span": {
+       "start": 331,
+       "end": 468
+      },
+      "label": "not_enough_info",
+      "confidence": 0.8710874170064926,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     },
+     {
+      "id": "c4",
+      "text": "Therefore, without additional information, I cannot provide instructions on how to cut floor molding.",
+      "span": {
+       "start": 469,
+       "end": 570
+      },
+      "label": "not_enough_info",
+      "confidence": 0.6685970425605774,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": null,
+      "title": "Passage 1",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": []
+     },
+     {
+      "id": "2",
+      "url": null,
+      "title": "Passage 2",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": []
+     },
+     {
+      "id": "3",
+      "url": null,
+      "title": "Passage 3",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": []
+     }
+    ],
+    "weakest_sources": [],
+    "fixes": [
+     {
+      "kind": "contradicted",
+      "message": "“Unable to answer based on given passages.” is contradicted by [2], [3]. Correct it or remove it.",
+      "claim_id": "c0",
+      "source_id": "2"
+     },
+     {
+      "kind": "contradicted",
+      "message": "“The provided passages do not contain information on how to cut floor molding sp…” is contradicted by [3]. Correct it or remove it.",
+      "claim_id": "c1",
+      "source_id": "3"
+     },
+     {
+      "kind": "no_support",
+      "message": "No source backs “Passage 1 talks about checking the floor's levelness and marking the lowest poi…”. Add a source or remove the claim.",
+      "claim_id": "c2",
+      "source_id": null
+     },
+     {
+      "kind": "no_support",
+      "message": "No source backs “Passage 3 provides a chart for miter cutting baseboards for different types of…”. Add a source or remove the claim.",
+      "claim_id": "c3",
+      "source_id": null
+     },
+     {
+      "kind": "no_support",
+      "message": "No source backs “Therefore, without additional information, I cannot provide instructions on how…”. Add a source or remove the claim.",
+      "claim_id": "c4",
+      "source_id": null
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  },
+  {
+   "id": "ragtruth-15560",
+   "kind": "real",
+   "title": "Real AI answer: “fan ramps up and down when I turn on desktop computer does not startup?”",
+   "why": "A real answer written by a language model from the passages below (model: mistral-7B-instruct). Human annotators marked part of it as not supported by the passages.",
+   "answer": "Based on the given passages, it appears that the issue is related to the CPU fan not starting or stopping too early during bootup. The user has already taken steps to clean out the case, heat sink, and fan and reapply thermal paste. However, the problem persists. To troubleshoot further, the user can check the connections between the CPU fan and motherboard, and ensure that there are no loose cables or damaged components. Additionally, checking the temperature inside the case using a thermometer may provide insight into whether the fan is functioning properly or if there are any other issues that could be causing overheating.",
+   "sources": [
+    {
+     "title": "Passage 1",
+     "text": "Specs: Vista Home, Dual Core P4/3gigs. Ok the subject just gives a little bit of info ill give you the rest. Basicly turn computer on, let it sit for a few and then it boots up. During pre and post fan revs up and down and blue power light flashes as the proc fan revs up and down. Heres what I did so far.I cleaned out case. Cleaned out heat sink, fan and reapplied thermal paste.asicly turn computer on, let it sit for a few and then it boots up. During pre and post fan revs up and down and blue power light flashes as the proc fan revs up and down. Heres what I did so far. I cleaned out case. Cleaned out heat sink, fan and reapplied thermal paste."
+    },
+    {
+     "title": "Passage 2",
+     "text": "To do so, put your ear to the case of the CPU. If you hear a humming noise, it almost certainly indicates that the fan is running. If, for some reason, the fan is not running, your CPU will overheat and the computer will refuse to turn on until the CPU cools down.If you smell acrid smoke, some component of your computer (mostly your motherboard) might have burnt out.It will need to be replaced.f, for some reason, the fan is not running, your CPU will overheat and the computer will refuse to turn on until the CPU cools down. If you smell acrid smoke, some component of your computer (mostly your motherboard) might have burnt out. It will need to be replaced."
+    },
+    {
+     "title": "Passage 3",
+     "text": "Now when I try to boot it up, everything sounds like its working, but the monitor doesn't turn on and the fan starts spinning for 5 seconds, then stops. In bullet form: -Put computer in sleep. -Tried to wake up, screen did not turn on-Hard reset. -Try to boot up, screen does not turn on at all, HDD and fans spin up.-CPU fan then stops spinning after 5 seconds, screen still does not turn on. I've tried taking it apart and tried booting with the minimal parts (1 stick of RAM and the HDD) and that didn't work.ow when I try to boot it up, everything sounds like its working, but the monitor doesn't turn on and the fan starts spinning for 5 seconds, then stops. In bullet form: -Put computer in sleep. -Tried to wake up, screen did not turn on-Hard reset. -Try to boot up, screen does not turn on at all, HDD and fans spin up."
+    }
+   ],
+   "human_labels": [
+    {
+     "start": 440,
+     "end": 633,
+     "type": "Evident Baseless Info"
+    }
+   ],
+   "provenance": "RAGTruth response 15560 (MIT licence), dev split",
+   "report": {
+    "summary": {
+     "n_claims": 5,
+     "n_supported": 3,
+     "n_contradicted": 0,
+     "n_not_enough_info": 2,
+     "groundedness": 0.6,
+     "n_citations": 0,
+     "citation_precision": null,
+     "citation_recall": 0.0
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "Based on the given passages, it appears that the issue is related to the CPU fan not starting or stopping too early during bootup.",
+      "span": {
+       "start": 0,
+       "end": 130
+      },
+      "label": "supported",
+      "confidence": 0.06089366227388382,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "3"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "3",
+      "quote": "-Try to boot up, screen does not turn on at all, HDD and fans spin up.-CPU fan then stops spinning after 5 seconds, screen still does not turn on.",
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "The user has already taken steps to clean out the case, heat sink, and fan and reapply thermal paste.",
+      "span": {
+       "start": 131,
+       "end": 232
+      },
+      "label": "supported",
+      "confidence": 0.8196848630905151,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "1"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "1",
+      "quote": "Cleaned out heat sink, fan and reapplied thermal paste.asicly turn computer on, let it sit for a few and then it boots up.",
+      "rationale": null
+     },
+     {
+      "id": "c2",
+      "text": "However, the problem persists.",
+      "span": {
+       "start": 233,
+       "end": 263
+      },
+      "label": "supported",
+      "confidence": 0.20844517648220062,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "3"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "3",
+      "quote": "-Try to boot up, screen does not turn on at all, HDD and fans spin up.-CPU fan then stops spinning after 5 seconds, screen still does not turn on.",
+      "rationale": null
+     },
+     {
+      "id": "c3",
+      "text": "To troubleshoot further, the user can check the connections between the CPU fan and motherboard, and ensure that there are no loose cables or damaged components.",
+      "span": {
+       "start": 264,
+       "end": 425
+      },
+      "label": "not_enough_info",
+      "confidence": 0.9724851585924625,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     },
+     {
+      "id": "c4",
+      "text": "Additionally, checking the temperature inside the case using a thermometer may provide insight into whether the fan is functioning properly or if there are any other issues that could be causing overheating.",
+      "span": {
+       "start": 426,
+       "end": 633
+      },
+      "label": "not_enough_info",
+      "confidence": 0.9945701528340578,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": null,
+      "title": "Passage 1",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c1"
+      ]
+     },
+     {
+      "id": "2",
+      "url": null,
+      "title": "Passage 2",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": []
+     },
+     {
+      "id": "3",
+      "url": null,
+      "title": "Passage 3",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c0",
+       "c2"
+      ]
+     }
+    ],
+    "weakest_sources": [],
+    "fixes": [
+     {
+      "kind": "no_support",
+      "message": "No source backs “To troubleshoot further, the user can check the connections between the CPU fan…”. Add a source or remove the claim.",
+      "claim_id": "c3",
+      "source_id": null
+     },
+     {
+      "kind": "no_support",
+      "message": "No source backs “Additionally, checking the temperature inside the case using a thermometer may…”. Add a source or remove the claim.",
+      "claim_id": "c4",
+      "source_id": null
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [3] for “Based on the given passages, it appears that the issue is related to the CPU fa…”.",
+      "claim_id": "c0",
+      "source_id": "3"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [1] for “The user has already taken steps to clean out the case, heat sink, and fan and…”.",
+      "claim_id": "c1",
+      "source_id": "1"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [3] for “However, the problem persists.”.",
+      "claim_id": "c2",
+      "source_id": "3"
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  },
+  {
+   "id": "ragtruth-11873",
+   "kind": "real",
+   "title": "Real AI answer: “safely clean your computer screen?”",
+   "why": "A real answer written by a language model from the passages below (model: llama-2-70b-chat). Human annotators found nothing unsupported in it.",
+   "answer": "Based on the given passages, here's a brief answer to the question \"safely clean your computer screen\":\n\nTo safely clean your computer screen, use a microfiber cloth and avoid using paper towels, kitchen towels, or household rags. Mix equal parts isopropyl alcohol and distilled water in a spray bottle, and spray the solution onto a lint-free cloth to wipe down the screen. Turn off the laptop before cleaning, and clean in one direction to prevent streaks. Use a clean cotton ball or swab to clean the edges of the LCD screen. Avoid touching the screen as it can shorten its lifespan, and never use abrasive cleaners or window cleaners that can yellow or damage the screen. If a spot doesn't come off, don't rub harder as it can kill pixels and ruin the screen.",
+   "sources": [
+    {
+     "title": "Passage 1",
+     "text": "Remember, the less you touch your screen the better. Lightly wipe the screen with a dry and clean microfiber cloth. Microfiber is a miracle of modern technology; put it to good use. No paper towels, no kitchen towels, no household rags; only microfiber should touch your screen.ow to Safely Clean Your Screen. Now that we’ve made you terrified of Windex and rags (as, on behalf of your beautiful widescreen monitor, you should be), it’s time to get down to the business of properly cleaning your screens."
+    },
+    {
+     "title": "Passage 2",
+     "text": "Instructions. Add 1 part isopropyl alcohol and 1 part distilled water to an empty spray bottle. Close the bottle and shake it to combine the ingredients. Turn off the laptop. It&#039;s easier to see the dust and smudges when the screen is dark. Spray a lint-free cloth with the homemade cleaning solution or LCD cleaner.Wipe the laptop screen thoroughly with the cloth to remove any dust or fingerprints. Clean in one direction to prevent streaks.lose the bottle and shake it to combine the ingredients. Turn off the laptop. It&#039;s easier to see the dust and smudges when the screen is dark. Spray a lint-free cloth with the homemade cleaning solution or LCD cleaner."
+    },
+    {
+     "title": "Passage 3",
+     "text": "1 The microfiber clothes are washable, soft and safe to use on your screens. 2  To clean the edges of your LCD screen use a clean cotton ball or swab. 3  ALWAYS clean your screen powered off! ( 4 I know I said this above, but it is important enough to reiterate.). DO NOT touch your LCD screen, because it will shorten the lifespan of your screen. 2  NEVER use a window or abrasive cleaner on your TV screen as it can cause the screen to yellow and also damage it. 3  If a spot does not come off, do NOT rub harder, because you can kill some of your pixels and ruin your screen."
+    }
+   ],
+   "human_labels": [],
+   "provenance": "RAGTruth response 11873 (MIT licence), dev split",
+   "report": {
+    "summary": {
+     "n_claims": 6,
+     "n_supported": 5,
+     "n_contradicted": 0,
+     "n_not_enough_info": 1,
+     "groundedness": 0.8333333333333334,
+     "n_citations": 0,
+     "citation_precision": null,
+     "citation_recall": 0.0
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "To safely clean your computer screen, use a microfiber cloth and avoid using paper towels, kitchen towels, or household rags.",
+      "span": {
+       "start": 105,
+       "end": 230
+      },
+      "label": "supported",
+      "confidence": 0.9569571614265442,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "1"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "1",
+      "quote": "Remember, the less you touch your screen the better.",
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "Mix equal parts isopropyl alcohol and distilled water in a spray bottle, and spray the solution onto a lint-free cloth to wipe down the screen.",
+      "span": {
+       "start": 231,
+       "end": 374
+      },
+      "label": "supported",
+      "confidence": 0.5646305680274963,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "2"
+      ],
+      "contradicting_source_ids": [
+       "3"
+      ],
+      "evidence_source_id": "2",
+      "quote": "Add 1 part isopropyl alcohol and 1 part distilled water to an empty spray bottle.",
+      "rationale": null
+     },
+     {
+      "id": "c2",
+      "text": "Turn off the laptop before cleaning, and clean in one direction to prevent streaks.",
+      "span": {
+       "start": 375,
+       "end": 458
+      },
+      "label": "supported",
+      "confidence": 0.8880510330200195,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "2"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "2",
+      "quote": "Clean in one direction to prevent streaks.lose the bottle and shake it to combine the ingredients.",
+      "rationale": null
+     },
+     {
+      "id": "c3",
+      "text": "Use a clean cotton ball or swab to clean the edges of the LCD screen.",
+      "span": {
+       "start": 459,
+       "end": 528
+      },
+      "label": "not_enough_info",
+      "confidence": 0.2440897822380066,
+      "cited_source_ids": [],
+      "citation_status": "uncited_unsupported",
+      "supporting_source_ids": [],
+      "contradicting_source_ids": [],
+      "evidence_source_id": null,
+      "quote": null,
+      "rationale": null
+     },
+     {
+      "id": "c4",
+      "text": "Avoid touching the screen as it can shorten its lifespan, and never use abrasive cleaners or window cleaners that can yellow or damage the screen.",
+      "span": {
+       "start": 529,
+       "end": 675
+      },
+      "label": "supported",
+      "confidence": 0.9813887476921082,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "3"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "3",
+      "quote": "2  NEVER use a window or abrasive cleaner on your TV screen as it can cause the screen to yellow and also damage it.",
+      "rationale": null
+     },
+     {
+      "id": "c5",
+      "text": "If a spot doesn't come off, don't rub harder as it can kill pixels and ruin the screen.",
+      "span": {
+       "start": 676,
+       "end": 763
+      },
+      "label": "supported",
+      "confidence": 0.8156399130821228,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "3"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "3",
+      "quote": "3  If a spot does not come off, do NOT rub harder, because you can kill some of your pixels and ruin your screen.",
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": null,
+      "title": "Passage 1",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c0"
+      ]
+     },
+     {
+      "id": "2",
+      "url": null,
+      "title": "Passage 2",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c1",
+       "c2"
+      ]
+     },
+     {
+      "id": "3",
+      "url": null,
+      "title": "Passage 3",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c4",
+       "c5"
+      ]
+     }
+    ],
+    "weakest_sources": [],
+    "fixes": [
+     {
+      "kind": "sources_disagree",
+      "message": "Sources disagree on “Mix equal parts isopropyl alcohol and distilled water in a spray bottle, and sp…”: [2] support it, [3] contradict it. Check which is right.",
+      "claim_id": "c1",
+      "source_id": "3"
+     },
+     {
+      "kind": "no_support",
+      "message": "No source backs “Use a clean cotton ball or swab to clean the edges of the LCD screen.”. Add a source or remove the claim.",
+      "claim_id": "c3",
+      "source_id": null
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [1] for “To safely clean your computer screen, use a microfiber cloth and avoid using pa…”.",
+      "claim_id": "c0",
+      "source_id": "1"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [2] for “Mix equal parts isopropyl alcohol and distilled water in a spray bottle, and sp…”.",
+      "claim_id": "c1",
+      "source_id": "2"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [2] for “Turn off the laptop before cleaning, and clean in one direction to prevent stre…”.",
+      "claim_id": "c2",
+      "source_id": "2"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [3] for “Avoid touching the screen as it can shorten its lifespan, and never use abrasiv…”.",
+      "claim_id": "c4",
+      "source_id": "3"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [3] for “If a spot doesn't come off, don't rub harder as it can kill pixels and ruin the…”.",
+      "claim_id": "c5",
+      "source_id": "3"
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  },
+  {
+   "id": "ragtruth-12234",
+   "kind": "real",
+   "title": "Real AI answer: “what is professional job skills?”",
+   "why": "A real answer written by a language model from the passages below (model: gpt-4-0613). Human annotators found nothing unsupported in it.",
+   "answer": "Professional job skills are the abilities that graduates need to succeed in their professional practice. These skills can range from very specific ones related to the graduate's field(s) to more general, transferable ones such as communications and ethical practices. Employers look for these skills in job applicants and also evaluate their willingness to learn industry and worksite specific skills.",
+   "sources": [
+    {
+     "title": "Passage 1",
+     "text": "Professional skills are skills that graduates need to posses in order to be successful in their professional practice. These skills range from highly specific … Professional skills are skills that graduates need to posses in order to be successful in their professional practice. These skills range from highly specific ones related to the graduate's field(s) to more general, transferable ones such as communications and ethical practices. When graduates apply for a job, most employers want to know what professional skills they have already, and how willing they are to learn industry and worksite specific skills."
+    },
+    {
+     "title": "Passage 2",
+     "text": "4. Professional skills… • Skills that graduates need to succeed in professional practice • These range from highly specific ones related to the graduate’s field(s) to more general, transferable ones such as communications and ethical practices."
+    },
+    {
+     "title": "Passage 3",
+     "text": "From the ability to communicate effectively to the willingness to wear multiple hats around the office, employers today seek workers with a variety of the skills. From the ability to communicate effectively to the willingness to wear multiple hats around the office, employers today seek workers with a variety of the skills."
+    }
+   ],
+   "human_labels": [],
+   "provenance": "RAGTruth response 12234 (MIT licence), dev split",
+   "report": {
+    "summary": {
+     "n_claims": 3,
+     "n_supported": 3,
+     "n_contradicted": 0,
+     "n_not_enough_info": 0,
+     "groundedness": 1.0,
+     "n_citations": 0,
+     "citation_precision": null,
+     "citation_recall": 0.0
+    },
+    "claims": [
+     {
+      "id": "c0",
+      "text": "Professional job skills are the abilities that graduates need to succeed in their professional practice.",
+      "span": {
+       "start": 0,
+       "end": 104
+      },
+      "label": "supported",
+      "confidence": 0.8658427000045776,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "1",
+       "2"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "2",
+      "quote": "4. Professional skills… • Skills that graduates need to succeed in professional practice • These range from highly specific ones related to the graduate’s field(s) to more general, transferable ones such as communications and ethical practices.",
+      "rationale": null
+     },
+     {
+      "id": "c1",
+      "text": "These skills can range from very specific ones related to the graduate's field(s) to more general, transferable ones such as communications and ethical practices.",
+      "span": {
+       "start": 105,
+       "end": 267
+      },
+      "label": "supported",
+      "confidence": 0.9937283992767334,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "1",
+       "2"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "2",
+      "quote": "4. Professional skills… • Skills that graduates need to succeed in professional practice • These range from highly specific ones related to the graduate’s field(s) to more general, transferable ones such as communications and ethical practices.",
+      "rationale": null
+     },
+     {
+      "id": "c2",
+      "text": "Employers look for these skills in job applicants and also evaluate their willingness to learn industry and worksite specific skills.",
+      "span": {
+       "start": 268,
+       "end": 401
+      },
+      "label": "supported",
+      "confidence": 0.9315056800842285,
+      "cited_source_ids": [],
+      "citation_status": "uncited_supported",
+      "supporting_source_ids": [
+       "1"
+      ],
+      "contradicting_source_ids": [],
+      "evidence_source_id": "1",
+      "quote": "Professional skills are skills that graduates need to posses in order to be successful in their professional practice.",
+      "rationale": null
+     }
+    ],
+    "sources": [
+     {
+      "id": "1",
+      "url": null,
+      "title": "Passage 1",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c0",
+       "c1",
+       "c2"
+      ]
+     },
+     {
+      "id": "2",
+      "url": null,
+      "title": "Passage 2",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": [
+       "c0",
+       "c1"
+      ]
+     },
+     {
+      "id": "3",
+      "url": null,
+      "title": "Passage 3",
+      "fetch_error": null,
+      "credibility": {
+       "score": 50,
+       "level": "medium",
+       "site_type": "other",
+       "reasons": [
+        {
+         "signal": "site type",
+         "points": 0,
+         "detail": "other: pasted text with no URL: site type unknown"
+        },
+        {
+         "signal": "author",
+         "points": 0,
+         "detail": "no author found"
+        },
+        {
+         "signal": "date",
+         "points": 0,
+         "detail": "no date found"
+        }
+       ]
+      },
+      "cited_by": [],
+      "supports": []
+     }
+    ],
+    "weakest_sources": [],
+    "fixes": [
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [1], [2] for “Professional job skills are the abilities that graduates need to succeed in the…”.",
+      "claim_id": "c0",
+      "source_id": "1"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [1], [2] for “These skills can range from very specific ones related to the graduate's field(…”.",
+      "claim_id": "c1",
+      "source_id": "1"
+     },
+     {
+      "kind": "add_citation",
+      "message": "Add a citation to [1] for “Employers look for these skills in job applicants and also evaluate their willi…”.",
+      "claim_id": "c2",
+      "source_id": "1"
+     }
+    ],
+    "meta": {
+     "groundcheck_version": "0.1.0",
+     "extractor": "rule_based",
+     "verifier": "nli-xsmall",
+     "verifier_version": "1",
+     "cost_usd": 0.0,
+     "seconds": 0.0,
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "notes": []
+    },
+    "disclaimers": [
+     "GroundCheck checks whether the answer's claims are supported by the sources given. It does not decide what is true: a supported claim can still be false if the source is wrong, and verdicts come from an automatic model that makes mistakes (see the measured accuracy in the project's evaluation).",
+     "Citation precision and recall are estimates from the automatic verifier, which on a public benchmark accepted fewer citations than human judges did.",
+     "Credibility is a rough signal about the kind of source (for example a government site, a news organisation, a forum or a satire site), built from simple published rules. It is not a judgement of whether this page or publisher is accurate, and a high score does not make a claim true."
+    ]
+   }
+  }
+ ]
+}
