@@ -1,8 +1,8 @@
 {
-  "command": "uv run python eval/tune_evidence.py",
+  "command": "uv run python eval/tune_evidence.py --tag rerun",
   "date": "2026-12-16",
   "default": null,
-  "run": "eval/results/2026-12-16_tuning_evidence_dev",
+  "run": "eval/results/2026-12-16_tuning_evidence_dev_rerun",
   "tuned_on": [
     "fever/dev",
     "ragtruth/dev"
