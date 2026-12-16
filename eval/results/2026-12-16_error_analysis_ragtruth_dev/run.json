@@ -1,0 +1,74 @@
+{
+  "command": "uv run python eval/error_analysis.py",
+  "counts": {
+    "Data2txt": {
+      "by_category": {
+        "junk_passages": 93,
+        "other": 127,
+        "single_passage_supports": 1
+      },
+      "claims": 441,
+      "gold_supported": 358,
+      "median_best_single_entailment_of_misses": 0.0028,
+      "missed_supported": 221
+    },
+    "QA": {
+      "by_category": {
+        "other": 91,
+        "single_passage_supports": 19
+      },
+      "claims": 280,
+      "gold_supported": 263,
+      "median_best_single_entailment_of_misses": 0.0378,
+      "missed_supported": 110
+    },
+    "Summary": {
+      "by_category": {
+        "other": 69,
+        "single_passage_supports": 24
+      },
+      "claims": 270,
+      "gold_supported": 248,
+      "median_best_single_entailment_of_misses": 0.0049,
+      "missed_supported": 93
+    },
+    "all": {
+      "by_category": {
+        "junk_passages": 93,
+        "other": 287,
+        "single_passage_supports": 44
+      },
+      "claims": 991,
+      "gold_supported": 869,
+      "median_best_single_entailment_of_misses": 0.0044,
+      "missed_supported": 424
+    }
+  },
+  "dataset": "ragtruth",
+  "date": "2026-12-16T14:55:53Z",
+  "git": {
+    "commit": "1cf46fff2e006349d212cc1763a9eb3f3c11b45a",
+    "dirty": false
+  },
+  "groundcheck_version": "0.1.0",
+  "hand_labels": {
+    "evidence_not_selected": 1,
+    "label_questionable": 2,
+    "list_fragment": 1,
+    "meta_statement": 5,
+    "multi_passage_inference": 10,
+    "paraphrase": 3,
+    "structured_source": 4,
+    "summary_or_judgement": 4
+  },
+  "model": "nli-deberta-v3-xsmall-int8",
+  "rules": {
+    "sample_seed": 0,
+    "sample_size": 30,
+    "single_passage_entails": 0.5,
+    "word": "[A-Za-z]{2,}"
+  },
+  "score_cache": "data/derived/nli_scores",
+  "split": "dev",
+  "verifier": "nli-xsmall"
+}
