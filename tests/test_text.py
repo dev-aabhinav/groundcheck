@@ -1,6 +1,6 @@
 import pytest
 
-from groundcheck.text import split_sentences, word_tokens
+from groundcheck.text import has_words, split_sentences, word_tokens
 
 
 def sentences(text: str) -> list[str]:
@@ -55,3 +55,12 @@ def test_spans_point_into_the_original_text() -> None:
 
 def test_word_tokens_lowercase_and_split_punctuation() -> None:
     assert word_tokens("The U.S. in 2010!") == ["the", "u", "s", "in", "2010"]
+
+
+def test_has_words_separates_text_from_punctuation() -> None:
+    assert has_words("He was 71.")
+    assert has_words('"WiFi": "free",')
+    assert not has_words("{")
+    assert not has_words("},")
+    assert not has_words("| 3 | 4 |")
+    assert not has_words("Ok.")  # one word is not enough

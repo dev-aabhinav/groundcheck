@@ -158,6 +158,18 @@ STOPWORDS = frozenset(
 )
 
 
+_REAL_WORD = re.compile(r"[A-Za-z]{2,}")
+
+
+def has_words(text: str) -> bool:
+    """At least two words of two or more letters: false for "{", "},", "| 3 |".
+
+    Used to skip passages that are only punctuation or markup (ADR 0034).
+    ASCII letters only, like the rest of this module's English-first rules.
+    """
+    return len(_REAL_WORD.findall(text)) >= 2
+
+
 def content_words(text: str) -> set[str]:
     """Distinct non-stopword tokens: 'The glue is in the pizza' -> {'glue', 'pizza'}."""
     return {t for t in word_tokens(text) if t not in STOPWORDS}

@@ -81,6 +81,23 @@ def test_no_evidence_selects_nothing() -> None:
     assert selector().select("claim", []) == []
 
 
+def test_skip_wordless_drops_punctuation_passages_but_keeps_positions() -> None:
+    # What the sentence splitter makes of a JSON source, one string per piece.
+    fragments = ["{", '"name": "Cafe Ana",', "},", '"WiFi": "free",', "}"]
+    skip = EvidenceSelector(BM25Ranker(), top_k=2, skip_wordless=True)
+    assert skip.params()["skip_wordless"] is True
+    chosen = skip.select("The cafe has free WiFi.", fragments)
+    assert [s.text for s in chosen] == ['"name": "Cafe Ana",', '"WiFi": "free",']
+    assert [s.position for s in chosen] == [1, 3]  # positions in the full list
+    # Without the option, punctuation competes for the two slots.
+    assert len(EvidenceSelector(BM25Ranker(), top_k=2).select("claim", fragments)) == 2
+
+
+def test_skip_wordless_keeps_everything_when_nothing_has_words() -> None:
+    skip = EvidenceSelector(BM25Ranker(), skip_wordless=True)
+    assert [s.text for s in skip.select("claim", ["{", "}"])] == ["{", "}"]
+
+
 # ---------- NLI decision rule ----------
 
 
@@ -123,6 +140,27 @@ def test_max_mode_scores_each_passage_and_quotes_the_strongest() -> None:
     # Entailment 0.05 < 0.5 everywhere; contradiction 0.8 >= 0.7 in passage 2.
     assert result.label is Label.CONTRADICTED
     assert (result.evidence_index, result.quote) == (1, "It opened in 1985.")
+
+
+def test_hybrid_mode_takes_the_best_single_passage_when_joining_hides_it() -> None:
+    # The joined premise contains "Paris" (listed first in the fake), so it reads
+    # as neutral; the single passage "It opened in 1990." entails.
+    model = FakeNLI({"Paris. It": NEUTRAL, "1990": ENTAILS, "1985": CONTRADICTS})
+    verifier = NLIVerifier("nli-test", model, selector(), mode="hybrid")
+    result = verifier.verify("The cafe opened in 1990.", ["Paris.", "It opened in 1990."])
+    assert len(model.pairs) == 3  # one batch: joined + two passages
+    assert model.pairs[0][0] == "Paris. It opened in 1990."
+    assert result.label is Label.SUPPORTED
+    assert (result.evidence_index, result.quote) == (1, "It opened in 1990.")
+
+
+def test_hybrid_mode_ignores_single_passage_contradictions() -> None:
+    # A single passage contradicts strongly, but the joined premise does not:
+    # contradiction comes from the joined premise only.
+    model = FakeNLI({"Paris. It": NEUTRAL, "1985": CONTRADICTS})
+    verifier = NLIVerifier("nli-test", model, selector(), mode="hybrid", contradict_threshold=0.5)
+    result = verifier.verify("The cafe opened in 1990.", ["Paris.", "It opened in 1985."])
+    assert result.label is Label.NOT_ENOUGH_INFO
 
 
 def test_no_evidence_is_not_enough_info_without_a_model_call() -> None:

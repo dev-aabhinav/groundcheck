@@ -11,6 +11,12 @@ Two ways to read the clippings, compared on dev in M4:
   ask once. Sees facts spread across sentences; one model call per claim.
 - "max": ask once per passage and keep the strongest entailment and the
   strongest contradiction. Points at one exact passage; k model calls.
+- "hybrid" (M8, ADR 0034): both in one batch of k + 1 pairs. Entailment is
+  the larger of the joined score and the best single passage; contradiction
+  comes from the joined premise only. Error analysis on dev found claims
+  that one passage entails on its own (P = 0.99) but the joined premise does
+  not (P = 0.01), while single passages produced many spurious
+  contradictions, which is why "max" lost overall.
 
 Scores become a label with two thresholds tuned on dev only:
 supported if P(entailment) >= support_threshold, contradicted if
@@ -29,8 +35,8 @@ from groundcheck.schemas import Label
 from groundcheck.verifiers.base import VerifierResult
 from groundcheck.verifiers.evidence import EvidenceSelector, Selected
 
-Mode = Literal["concat", "max"]
-MODES: tuple[Mode, ...] = ("concat", "max")
+Mode = Literal["concat", "max", "hybrid"]
+MODES: tuple[Mode, ...] = ("concat", "max", "hybrid")
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,14 +98,29 @@ class NLIVerifier:
     def score_selected(self, claim: str, selected: Sequence[Selected]) -> NLIScores:
         if not selected:
             return NLIScores(0.0, 0.0, None, None, ())
+        # One score for the whole premise: point at the passage retrieval
+        # ranked first. It is the most relevant passage, not proof by itself.
+        top = min(range(len(selected)), key=lambda i: selected[i].rank)
+        premise = " ".join(s.text for s in selected)
         if self.mode == "concat":
-            premise = " ".join(s.text for s in selected)
             row = self.model.probabilities([(premise, claim)])[0]
-            # One score for the whole premise: point at the passage retrieval
-            # ranked first. It is the most relevant passage, not proof by itself.
-            top = min(range(len(selected)), key=lambda i: selected[i].rank)
             return NLIScores(
                 float(row[self._entail]), float(row[self._contra]), top, top, tuple(selected)
+            )
+        if self.mode == "hybrid":
+            # One batch: row 0 is the joined premise, rows 1.. the single passages.
+            probs = self.model.probabilities(
+                [(premise, claim)] + [(s.text, claim) for s in selected]
+            )
+            joined, single = probs[0], probs[1:]
+            best = int(np.argmax(single[:, self._entail]))
+            if single[best, self._entail] > joined[self._entail]:
+                # One passage says it on its own: quote that passage.
+                entailment, entailment_at = float(single[best, self._entail]), best
+            else:
+                entailment, entailment_at = float(joined[self._entail]), top
+            return NLIScores(
+                entailment, float(joined[self._contra]), entailment_at, top, tuple(selected)
             )
         probs = self.model.probabilities([(s.text, claim) for s in selected])
         e_at = int(np.argmax(probs[:, self._entail]))
