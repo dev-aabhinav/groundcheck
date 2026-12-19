@@ -122,7 +122,10 @@ def main() -> None:
 
         def sample() -> None:
             while not done.is_set():
-                peak.append(memory("gcf-api"))
+                try:
+                    peak.append(memory("gcf-api"))
+                except subprocess.CalledProcessError:
+                    return  # the container is gone; main() reports the failure
                 time.sleep(0.2)
 
         sampler = threading.Thread(target=sample)
@@ -133,7 +136,7 @@ def main() -> None:
             t = time.perf_counter()
             report = http("/check", body["body"])
             latencies.append(time.perf_counter() - t)
-            claims += len(report["claims"])
+            claims += len(report["report"]["claims"])  # CheckResponse: {id, report}
         done.set()
         sampler.join()
         after_mib = memory("gcf-api")
