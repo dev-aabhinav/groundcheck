@@ -1,5 +1,6 @@
-# Continuous integration: runs on every push to main and on pull requests.
-# A red check here means "do not deploy" (deployment is added in M9).
+# Continuous integration and deployment: runs on every push to main and on pull
+# requests. Every check must be green before the website is deployed (the
+# deploy-web job at the end needs all of them; ADR 0035).
 name: CI
 
 on:
@@ -87,10 +88,96 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
 
-  docker:
-    name: Build API image
+  eval-smoke:
+    # Re-runs the default verifier on the first 40 RAGTruth dev claims and
+    # compares with the saved run: the published numbers must still describe
+    # this code. Dev split only; models are cached between runs.
+    name: Eval smoke test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Build only (no push): proves the Dockerfile still works.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ hashFiles('groundcheck/retrieval/models.py') }}
+      - run: uv run python eval/smoke_check.py
+
+  docker:
+    name: Build and health-check API image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Build (models baked in), then start it with no network access at all:
+      # /health and /ready must answer and a real check must run.
       - run: docker build -f deploy/api.Dockerfile -t groundcheck-api:ci .
+      - run: docker run -d --name api --network none groundcheck-api:ci
+      - name: Health, readiness and one check, inside the container
+        run: |
+          for i in $(seq 1 60); do
+            docker exec api python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" && break
+            sleep 1
+          done
+          docker exec api python -c "
+          import json, urllib.request
+          print(urllib.request.urlopen('http://localhost:8000/ready').read().decode())
+          body = json.dumps({'answer': 'The cafe opened in 1990. [1]', 'sources': [{'text': 'The cafe opened in 1990. It is in Paris.'}]}).encode()
+          request = urllib.request.Request('http://localhost:8000/check', data=body, headers={'Content-Type': 'application/json'})
+          report = json.loads(urllib.request.urlopen(request).read())['report']
+          assert report['claims'][0]['label'] == 'supported', report['claims'][0]
+          print('check ok:', report['summary'])
+          "
+      - if: failure()
+        run: docker logs api
+
+  deploy-web:
+    # Continuous deployment of the website to Vercel (Hobby plan, $0), only from
+    # main and only when every check above passed. It deploys a static build
+    # with no NEXT_PUBLIC_API_URL: the public site has no live API (ADR 0035).
+    # Skipped until the repository has the three Vercel secrets (DEPLOYMENT.md).
+    name: Deploy website
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [python, services, web, eval-smoke, docker]
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Skip when Vercel is not set up
+        id: gate
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "No VERCEL_TOKEN secret: deployment skipped (see DEPLOYMENT.md)."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.enabled == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The Vercel CLI builds here, in CI, and uploads the result; the project's
+      # root directory (web/) is set in the Vercel project settings.
+      - if: steps.gate.outputs.enabled == 'true'
+        run: |
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+          url=$(npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "Deployed to $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        id: deploy
+      # Post-deploy check of the live site: pages answer and show what they should.
+      - if: steps.gate.outputs.enabled == 'true'
+        run: |
+          base="${{ steps.deploy.outputs.url }}"
+          curl -fsS "$base/" | grep -q "not available on this site"
+          curl -fsS "$base/examples" | grep -q "satire"
+          curl -fsS "$base/evaluation" | grep -q "Macro-F1"
+          echo "live site checks passed: $base"
