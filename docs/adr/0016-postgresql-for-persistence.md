@@ -8,7 +8,7 @@
 Users can share a completed check by link, and the dashboard lists evaluation runs. Both need durable storage with simple relational queries (checks → claims → verdicts).
 
 ## Decision
-PostgreSQL; Postgres 16 in Docker Compose locally and a managed free tier in production (chosen in M9). Nested results are stored as JSONB alongside indexed columns for the fields we query.
+PostgreSQL; Postgres 16 in Docker Compose locally and a managed free tier in production (chosen in M9; in M9 the owner chose not to host the API, so production Postgres waits for that, see ADR 0035). Nested results are stored as JSONB alongside indexed columns for the fields we query.
 
 ## Alternatives considered
 | Option | Why rejected |

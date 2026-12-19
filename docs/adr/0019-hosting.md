@@ -1,6 +1,6 @@
 # 0019: Hosting
 
-- **Status:** proposed (decided in M9 after checking current prices and free tiers, with the owner's approval)
+- **Status:** superseded by [ADR 0035](0035-zero-cost-deployment.md) (M9: website on Vercel at $0, API not hosted)
 - **Date:** 2026-12-13
 - **Milestone:** M0 (decided in M9)
 

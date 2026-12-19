@@ -365,12 +365,15 @@ Verdicts are cached per (claim, source text) under `verdict:` + SHA-256 of the v
 4. **Rate limit** per client per minute; **concurrency cap** per process.
 5. **Cache** on (claim, source) pairs: a repeated check costs nothing.
 
-## Deployment (state before M9)
+## Deployment (M9)
 
 ```mermaid
 flowchart LR
-    DEV["Developer laptop"] -->|docker compose up| STACK["api + postgres + redis"]
-    GH["GitHub push"] --> CI["GitHub Actions: ruff, mypy, pytest, live backends, web (types, tsc, vitest, build), docker build"]
+    DEV["Developer laptop"] -->|docker compose up| STACK["api + postgres + redis<br/>(full checker)"]
+    GH["Push to main"] --> CI["GitHub Actions<br/>ruff · mypy · pytest · live backends<br/>web: types, tsc, vitest, build<br/>eval smoke (RAGTruth dev, 40 claims)<br/>API image: build, offline /health, /ready, /check"]
+    CI -->|"all green"| DW["deploy-web"]
+    DW -->|"vercel deploy --prod"| SITE["Vercel Hobby: static site, no API<br/>examples · evaluation · check page notice"]
+    DW -->|"curl live pages"| SITE
 ```
 
-Production hosting is decided in M9 ([ADR 0019](adr/0019-hosting.md)).
+The public deployment costs $0 and has no live API ([ADR 0035](adr/0035-zero-cost-deployment.md)). The API image is production-ready: models baked in, offline at run time, `$PORT`, health check. It is built and exercised on every push, and [DEPLOYMENT.md](../DEPLOYMENT.md) has the steps to host it on a 1 GB instance with Postgres and Redis.

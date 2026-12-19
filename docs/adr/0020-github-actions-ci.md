@@ -10,6 +10,8 @@ Every push must be linted, type-checked and tested, and the Docker image must st
 ## Decision
 GitHub Actions workflow `.github/workflows/ci.yml` with two jobs: Python checks (`uv sync --locked`, ruff, ruff format, mypy, pytest) and a Docker build. Deployment and the eval smoke test are added in M9.
 
+**Update (M9).** Jobs now: Python checks; live Redis/Postgres tests; the web app; an eval smoke test (`eval/smoke_check.py`); the API image built and health-checked offline; and `deploy-web`, which needs all of them and deploys the website to Vercel ([ADR 0035](0035-zero-cost-deployment.md)).
+
 ## Alternatives considered
 | Option | Why rejected |
 |---|---|

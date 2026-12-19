@@ -38,7 +38,7 @@ Two risks drive the design:
 | Serve the dashboard from an API endpoint reading `eval/results/` | The API image would need the results folder; the dashboard would go down with the API; numbers can change without a site rebuild being reviewed |
 | Compute gallery reports in the browser on load | Needs the API, so demo mode and outages would break the gallery; slower first view |
 | A charting library (Recharts, Chart.js) | Adds a dependency and a learning surface for two small charts; less control over accessibility details |
-| Playwright end-to-end tests in CI | Valuable later (M9 smoke test on the deployed site); for now component tests plus a manual browser check keep CI fast |
+| Playwright end-to-end tests in CI | Valuable later (M9 added a lighter version: the deploy job fetches the live pages and checks their content); for now component tests plus a manual browser check keep CI fast |
 | ESLint | Type checking with `strict` and `noUncheckedIndexedAccess` catches the bugs that matter here; can be added if the app grows |
 
 ## Consequences

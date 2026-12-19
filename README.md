@@ -13,7 +13,11 @@ AI search answers have repeated claims from joke posts and satire sites as if th
 
 GroundCheck checks whether claims are supported by the given sources. It does not decide what is true.
 
-> **Status:** milestone M8 (error analysis and one targeted change; the default verifier is unchanged, see [ADR 0034](docs/adr/0034-evidence-reading-after-error-analysis.md)). A Next.js site lets you paste an answer and its sources (text or URLs) and shows each claim highlighted by verdict, with the evidence quote, citation status, credibility of every source, the weakest sources and suggested fixes. It also has an examples gallery (real RAGTruth answers next to human annotations, plus constructed cases) and an evaluation dashboard generated from the saved runs. Behind it, `POST /check` takes 0.94 s on average on real AI answers with an empty cache (CPU only), with caching, rate limits, a daily spend cap and demo mode. The NLI verifier is the measured default: strong on FEVER-style claims, no better than the word-overlap baseline on RAGTruth; the citation check agrees with human judges about two times in three on AttributionBench. The LLM judge, cascade and LLM claim extractor are built but not measured yet (no paid API calls approved). The live demo and demo GIF come in M9.
+> **Status:** milestone M9 (deployment). The public website runs at $0 on Vercel's free plan with **no live API**: the examples gallery (real pipeline output next to human annotations) and the evaluation dashboard (every number from a saved run) work fully, and the check page says plainly that checking your own answers needs the API, which you run locally with `docker compose up` ([ADR 0035](docs/adr/0035-zero-cost-deployment.md), [DEPLOYMENT.md](DEPLOYMENT.md)). Live URL: not deployed yet (it needs the owner's Vercel account; the CI job is ready). The API image has its models baked in, starts in 2.2 s and needs about 680 MiB of RAM (measured). Locally, `POST /check` takes 0.94 s on average on real AI answers with an empty cache (CPU only). The NLI verifier is strong on FEVER-style claims and no better than the word-overlap baseline on RAGTruth; the citation check agrees with human judges about two times in three on AttributionBench. The LLM judge, cascade and LLM claim extractor are built but not measured (no paid API calls approved).
+
+![GroundCheck checking an answer whose citations point at the wrong sources: claims highlighted by verdict, the evidence panel, suggested fixes and source cards, then the examples gallery and the evaluation dashboard](docs/demo.gif)
+
+*Recorded from the full checker running locally (website + API image); the public $0 site shows the same reports for the pre-computed examples only.*
 
 ## Results
 
@@ -114,6 +118,7 @@ Web app (needs Node.js 22; the API above on port 8000):
 ```bash
 cd web
 npm ci
+cp .env.example .env.local   # points the site at the local API
 npm run dev                  # http://localhost:3000 (examples and evaluation pages work without the API)
 ```
 
@@ -128,7 +133,7 @@ uv run python eval/run_eval.py --dataset fever --split dev --verifier nli   # do
 uv run python eval/results_table.py                                   # table of all recorded runs
 ```
 
-Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (strict), `pytest`, live Redis/Postgres tests, the web app (generated types current, `tsc`, Vitest, production build), and a Docker image build.
+Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (strict), `pytest`, live Redis/Postgres tests, the web app (generated types current, `tsc`, Vitest, production build), an **eval smoke test** (the default verifier must reproduce the saved RAGTruth dev predictions on 40 claims), and the API image (built with models, started with no network, `/health`, `/ready` and one real `/check`). When all pass on `main`, the website is deployed to Vercel and the live pages are checked ([DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ## Repository map
 
@@ -140,7 +145,8 @@ Checks run in CI on every push: `ruff check`, `ruff format --check`, `mypy` (str
 | `eval/` | Evaluation scripts, frozen split manifests, tuned configs, versioned results, and the scripts that build the web app's dashboard and gallery data |
 | `bench/` | Latency benchmarks with saved results |
 | `web/` | Next.js frontend: check page, examples gallery, evaluation dashboard ([web/README.md](web/README.md)) |
-| `deploy/` | Dockerfiles and deployment config |
+| `deploy/` | API Dockerfile (models baked in at build time by `api/prefetch_models.py`) |
+| `DEPLOYMENT.md` | How the site is deployed, the Vercel setup, and how to host the API later |
 | `docs/` | Architecture, system design, API, runbook, evaluation, credibility, ADRs |
 
 ## Limitations

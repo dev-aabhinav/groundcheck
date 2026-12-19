@@ -1,6 +1,6 @@
 # Runbook
 
-How to run, check and fix the GroundCheck API. Production hosting arrives in M9; this covers local and container runs.
+How to run, check and fix GroundCheck. The public website is a $0 static deployment with no live API ([ADR 0035](adr/0035-zero-cost-deployment.md)); deployment steps are in [DEPLOYMENT.md](../DEPLOYMENT.md). The API sections apply to local and container runs, and to a hosted API if one is turned on later.
 
 ## Start
 
@@ -16,7 +16,7 @@ uv sync
 uv run uvicorn api.main:app --port 8000
 ```
 
-The first `/ready` or `/check` downloads the pinned models (about 300 MB) into `GROUNDCHECK_MODEL_DIR` (default `models/`) and loads them.
+Outside Docker, the first `/ready` or `/check` downloads the pinned models into `GROUNDCHECK_MODEL_DIR` (default `models/`) and loads them. The Docker image has the two default models baked in (`api/prefetch_models.py`) and runs with `HF_HUB_OFFLINE=1`: it never downloads at start, and is ready in about 2 s.
 
 ## Is it healthy?
 
@@ -58,7 +58,21 @@ curl -s localhost:8000/ready    # backends in use, verifier, today's spend
 
 **A URL never loads.** The report shows `fetch_error` (robots.txt disallows, non-public host, status, size, type, timeout). This is expected behaviour; the user can paste the page text instead.
 
-**Slow first request after deploy.** Models are downloading or loading. Call `/ready` once after each deploy to warm up.
+**Slow first request after deploy.** The image loads its baked-in models on the first `/ready` or `/check` (about 1 s). Call `/ready` once after each deploy to warm up. Outside Docker the first call also downloads the models.
+
+**Out of memory / container restarts.** The API needs about 680 MiB (measured: `bench/results/2026-12-19_container_footprint`). A 512 MB instance will be killed. Use 1 GB or more.
+
+## The public website
+
+**Deploy website job skipped.** The repository has no `VERCEL_TOKEN` secret. Add the three secrets (DEPLOYMENT.md) and re-run CI.
+
+**Deploy website job failed after deploying.** The live-page checks after deployment failed: the site is up but a page is wrong or missing. Open the printed URL and look at the page named in the failing `grep`. To roll back, in Vercel → *Deployments*, pick the previous deployment and choose *Promote to Production* (instant, no rebuild).
+
+**Eval smoke test failed.** The current code no longer reproduces the saved RAGTruth dev run (labels on the first 40 claims). Do not deploy until it is understood:
+- If the change was intended (a new model or threshold), re-run the evaluations, commit the new runs, and point `eval/smoke_check.py` at the new dev run.
+- Otherwise it is a regression.
+
+**Vercel token leaked or expired.** Revoke it in Vercel → *Account Settings → Tokens*, create a new one, and update the `VERCEL_TOKEN` secret.
 
 ## Data
 

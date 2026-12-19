@@ -89,4 +89,4 @@ Scaling path, in order: more cache hits (popular answers and the example gallery
 
 ## What is not built yet
 
-Error analysis (M8); hosting, TLS, alerting and load testing (M9). Memory use per process and throughput under concurrent load are not measured yet.
+Memory per process is now measured: about 680 MiB peak for the API container over 30 real checks (`bench/results/2026-12-19_container_footprint`). The API is not hosted (ADR 0035), so there is no production TLS, alerting or load test for it. Throughput under concurrent load is not measured yet.

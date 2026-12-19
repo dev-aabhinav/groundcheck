@@ -22,7 +22,7 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0016](0016-postgresql-for-persistence.md) | PostgreSQL for saved checks and eval runs | accepted |
 | [0017](0017-custom-evaluation-harness.md) | Custom evaluation harness with results as versioned files | accepted |
 | [0018](0018-nextjs-frontend.md) | Next.js + TypeScript + Tailwind for the web app | accepted |
-| [0019](0019-hosting.md) | Hosting | proposed (decided in M9 after checking current prices and free tiers, with the owner's approval) |
+| [0019](0019-hosting.md) | Hosting | superseded by 0035 |
 | [0020](0020-github-actions-ci.md) | GitHub Actions for CI/CD | accepted |
 | [0021](0021-evaluation-datasets-and-splits.md) | FEVER (gold evidence) and RAGTruth as evaluation datasets, with frozen manifests | accepted |
 | [0022](0022-metrics-and-confidence-intervals.md) | Macro-F1 and flag precision/recall as headline metrics, with group bootstrap intervals | accepted |
@@ -38,3 +38,4 @@ One file per significant decision. Template: [0000-template.md](0000-template.md
 | [0032](0032-api-backends-and-limits.md) | Redis and Postgres behind small interfaces with in-memory fallbacks; fixed-window rate limit, shared daily budget, concurrency cap | accepted |
 | [0033](0033-web-app-structure.md) | Web app: a thin client typed from OpenAPI; dashboard and gallery from generated, tested data files | accepted |
 | [0034](0034-evidence-reading-after-error-analysis.md) | After M8 error analysis the default verifier stays; "hybrid" evidence reading ships opt-in (better on RAGTruth, over the latency limit) | accepted |
+| [0035](0035-zero-cost-deployment.md) | Deploy the website at $0 (Vercel Hobby) with no live API; the API image is built and health-checked in CI, ready to host | accepted |
