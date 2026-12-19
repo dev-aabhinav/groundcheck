@@ -85,7 +85,7 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=30)
     args = parser.parse_args()
     git = git_state()
-    requests = requests_from_ragtruth(args.n)
+    requests = requests_from_ragtruth(args.n)  # [{'body': {...}, ...}]
     names = ["gcf-api", "gcf-pg", "gcf-redis"]
     subprocess.run(["docker", "rm", "-f", *names], capture_output=True)
     subprocess.run(["docker", "network", "create", NET], capture_output=True)
@@ -131,7 +131,7 @@ def main() -> None:
         claims = 0
         for body in requests:
             t = time.perf_counter()
-            report = http("/check", body)
+            report = http("/check", body["body"])
             latencies.append(time.perf_counter() - t)
             claims += len(report["claims"])
         done.set()
