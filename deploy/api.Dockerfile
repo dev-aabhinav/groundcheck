@@ -18,6 +18,10 @@ COPY README.md ./
 COPY groundcheck ./groundcheck
 COPY api ./api
 RUN uv sync --frozen --no-dev
+# Bake the default models into the image (api/prefetch_models.py): no download
+# at container start, and the build fails if a model file is broken.
+ENV GROUNDCHECK_MODEL_DIR=/app/models
+RUN /app/.venv/bin/python -m api.prefetch_models
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
@@ -25,9 +29,13 @@ WORKDIR /app
 RUN useradd --create-home --uid 1000 app
 COPY --from=build --chown=app:app /app /app
 USER app
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+# HF_HUB_OFFLINE: models come only from the baked-in cache, never the network.
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 \
+    GROUNDCHECK_MODEL_DIR=/app/models HF_HUB_OFFLINE=1
 EXPOSE 8000
 # The healthcheck uses Python itself, because slim images have no curl.
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s \
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/health' % os.environ.get('PORT', '8000'))"
+# Hosting platforms tell the app which port to listen on in $PORT; 8000 locally.
+# "sh -c" expands ${PORT}; exec makes uvicorn PID 1, so it gets stop signals directly.
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
