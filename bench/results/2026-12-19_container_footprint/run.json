@@ -1,0 +1,48 @@
+{
+  "command": "uv run python bench/container_footprint.py --image groundcheck-api:m9",
+  "date": "2026-12-19T21:29:53Z",
+  "git": {
+    "commit": "6f40fc8c60eb6a4693ed2f40d4e4a1060534835d",
+    "dirty": false
+  },
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "image": {
+    "docker_images_size": "910MB",
+    "id": "sha256:d88169895c50",
+    "size_mb_uncompressed": 910.2,
+    "tag": "groundcheck-api:m9"
+  },
+  "kind": "container_footprint",
+  "memory_mib": {
+    "after_checks": 679.0,
+    "after_ready": 665.4,
+    "peak_during_checks": 679.0,
+    "samples": 14
+  },
+  "ready": {
+    "daily_budget_usd": 1.0,
+    "demo_mode": true,
+    "llm_enabled": false,
+    "postgres": "postgres",
+    "redis": "redis",
+    "spent_today_usd": 0.0,
+    "status": "ok",
+    "verifier": "nli-xsmall v1"
+  },
+  "requests": {
+    "claims": 153,
+    "latency_s_max": 2.735,
+    "latency_s_mean": 0.863,
+    "latency_s_p50": 0.725,
+    "n": 30
+  },
+  "start_seconds": {
+    "health": 1.11,
+    "ready": 2.22
+  }
+}
