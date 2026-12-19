@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportView } from "@/components/ReportView";
+import { API_URL } from "@/lib/api";
 import { findExample, gallery } from "@/lib/data";
 
 // Every example page is rendered at build time: the gallery needs no API.
@@ -38,12 +39,15 @@ export default async function ExamplePage({ params }: Props) {
           </p>
         )}
         <p className="text-xs text-zinc-500 dark:text-zinc-400">{example.provenance}</p>
-        <Link
-          href={`/?example=${example.id}`}
-          className="inline-block rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-600 dark:hover:bg-zinc-800"
-        >
-          Open in the checker
-        </Link>
+        {/* Only where an API can re-run it; the $0 deployment has none (ADR 0035). */}
+        {API_URL !== null && (
+          <Link
+            href={`/?example=${example.id}`}
+            className="inline-block rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-600 dark:hover:bg-zinc-800"
+          >
+            Open in the checker
+          </Link>
+        )}
       </div>
       <ReportView
         answer={example.answer}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorFromResponse } from "./api";
+import { errorFromResponse, resolveApiUrl } from "./api";
 
 function response(status: number, body: unknown, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), { status, headers });
@@ -27,5 +27,19 @@ describe("errorFromResponse", () => {
     const error = await errorFromResponse(new Response("<html>bad gateway</html>", { status: 502 }));
     expect(error.kind).toBe("server");
     expect(error.message).toContain("502");
+  });
+});
+
+describe("resolveApiUrl", () => {
+  it("uses the configured URL, without a trailing slash", () => {
+    expect(resolveApiUrl("https://api.example.org/", "production")).toBe("https://api.example.org");
+  });
+  it("falls back to a local API outside production builds", () => {
+    expect(resolveApiUrl(undefined, "development")).toBe("http://localhost:8000");
+    expect(resolveApiUrl("  ", "test")).toBe("http://localhost:8000");
+  });
+  it("means 'no live API' in a production build with nothing set", () => {
+    expect(resolveApiUrl(undefined, "production")).toBeNull();
+    expect(resolveApiUrl("", "production")).toBeNull();
   });
 });

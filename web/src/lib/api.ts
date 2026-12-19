@@ -21,12 +21,33 @@ export type SavedCheck = Schemas["SavedCheck"];
 // before a round trip. The API stays the authority.
 export const LIMITS = { answerChars: 5000, sources: 5, sourceChars: 50000 } as const;
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(
-  /\/$/,
-  "",
-);
+/**
+ * Where the API runs, or null when this deployment has none.
+ *
+ * Set NEXT_PUBLIC_API_URL to use an API. Left unset, `next dev` and the tests
+ * use a local API, while a production build means "no live API": the public
+ * site runs at $0 with only the examples and the dashboard (ADR 0035), and the
+ * check page says so instead of failing to connect.
+ */
+export function resolveApiUrl(value: string | undefined, nodeEnv: string | undefined): string | null {
+  const url = value?.trim();
+  if (url) return url.replace(/\/$/, "");
+  return nodeEnv === "production" ? null : "http://localhost:8000";
+}
 
-export type ApiErrorKind = "validation" | "rate_limit" | "busy" | "not_found" | "network" | "server";
+export const API_URL = resolveApiUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NODE_ENV);
+
+/** The public repository: how to run the checker yourself. */
+export const REPO_URL = "https://github.com/dev-aabhinav/groundcheck";
+
+export type ApiErrorKind =
+  | "validation"
+  | "rate_limit"
+  | "busy"
+  | "not_found"
+  | "network"
+  | "server"
+  | "unavailable";
 
 export class ApiError extends Error {
   constructor(
@@ -81,6 +102,9 @@ export async function errorFromResponse(response: Response): Promise<ApiError> {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  if (API_URL === null) {
+    throw new ApiError("unavailable", "This site has no live checking server.");
+  }
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);

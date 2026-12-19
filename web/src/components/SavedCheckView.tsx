@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError, type CheckReport, getCheck, type SavedCheck } from "@/lib/api";
+import { NoApiNotice } from "./CheckForm";
 import { ReportView } from "./ReportView";
 
 /** Loads a saved check by id (share links) and shows it like a fresh one. */
@@ -20,6 +21,15 @@ export function SavedCheckView({ id }: { id: string }) {
     };
   }, [id]);
 
+  if (error?.kind === "unavailable") {
+    // Share links need the API that saved the check; this deployment has none.
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">Saved checks are not available on this site</h1>
+        <NoApiNotice />
+      </div>
+    );
+  }
   if (error) {
     return (
       <div role="alert" className="space-y-2">

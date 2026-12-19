@@ -8,6 +8,7 @@ import {
   type CheckResponse,
   checkAnswer,
   LIMITS,
+  REPO_URL,
   type SourceIn,
 } from "@/lib/api";
 import { findExample, gallery } from "@/lib/data";
@@ -67,6 +68,7 @@ function ErrorBox({ error }: { error: ApiError }) {
       </>
     ),
     server: "Something went wrong on the server. Try again later.",
+    unavailable: <NoApiAdvice />,
   };
   return (
     <div
@@ -79,7 +81,40 @@ function ErrorBox({ error }: { error: ApiError }) {
   );
 }
 
-export function CheckForm() {
+function NoApiAdvice() {
+  return (
+    <>
+      Browse the{" "}
+      <Link href="/examples" className="underline">
+        examples
+      </Link>{" "}
+      (real checks, run in advance), or run GroundCheck on your own computer with{" "}
+      <code className="rounded bg-zinc-200 px-1 dark:bg-zinc-800">docker compose up</code> (see the{" "}
+      <a href={REPO_URL} className="underline">
+        repository
+      </a>
+      ).
+    </>
+  );
+}
+
+/** Shown instead of a connection error when this deployment has no API at all. */
+export function NoApiNotice() {
+  return (
+    <div
+      role="note"
+      className="max-w-3xl rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+    >
+      <p className="font-medium">Checking your own answers is not available on this site.</p>
+      <p className="mt-1">
+        The checker runs language models that need a paid server, so this public site only shows
+        results computed in advance. <NoApiAdvice />
+      </p>
+    </div>
+  );
+}
+
+export function CheckForm({ apiUrl = API_URL }: { apiUrl?: string | null } = {}) {
   const [answer, setAnswer] = useState("");
   const [sources, setSources] = useState<SourceDraft[]>([{ ...EMPTY }]);
   const [state, setState] = useState<State>({ status: "idle" });
@@ -145,6 +180,7 @@ export function CheckForm() {
 
   return (
     <div className="space-y-8">
+      {apiUrl === null && <NoApiNotice />}
       <form onSubmit={submit} className="space-y-5" aria-busy={loading}>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="example" className="text-zinc-700 dark:text-zinc-300">
@@ -154,7 +190,10 @@ export function CheckForm() {
             id="example"
             className="rounded-md border border-zinc-300 bg-white p-1.5 dark:border-zinc-600 dark:bg-zinc-900"
             value=""
-            onChange={(e) => loadExample(e.target.value)}
+            onChange={(e) =>
+              // Without an API the form cannot run: open the example's saved report instead.
+              apiUrl === null ? window.location.assign(`/examples/${e.target.value}`) : loadExample(e.target.value)
+            }
           >
             <option value="" disabled>
               choose…
@@ -266,7 +305,7 @@ export function CheckForm() {
         <div className="flex items-center gap-3">
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || apiUrl === null}
             className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
           >
             {loading ? "Checking…" : "Check answer"}
@@ -286,7 +325,9 @@ export function CheckForm() {
             </>
           )}
         </div>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">API: {API_URL}</p>
+        {apiUrl !== null && (
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">API: {apiUrl}</p>
+        )}
       </form>
 
       {state.status === "error" && <ErrorBox error={state.error} />}

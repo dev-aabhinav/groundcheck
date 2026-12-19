@@ -51,4 +51,16 @@ describe("CheckForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
     expect(await screen.findByText(/Try again in 7 seconds/)).toBeTruthy();
   });
+
+  it("without an API, says so up front and does not offer to submit", () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    render(<CheckForm apiUrl={null} />);
+    expect(screen.getByRole("note").textContent).toMatch(/not available on this site/);
+    expect(screen.getByRole("link", { name: "examples" })).toBeTruthy();
+    const button = screen.getByRole("button", { name: "Check answer" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(screen.queryByText(/^API:/)).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
